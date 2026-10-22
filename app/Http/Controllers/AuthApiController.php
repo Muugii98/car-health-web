@@ -1,0 +1,173 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Validator;
+use Tymon\JWTAuth\Exceptions\JWTException;
+use Tymon\JWTAuth\Facades\JWTAuth;
+
+/// Мобайл аппын бүртгэл / нэвтрэлт (fat-admin-ийн CustomerController-тэй ижил хариуны бүтэц:
+/// {status, msg, data, token}). Утас + нууц үгээр, SMS баталгаажуулалтгүй.
+/// role: 2 = хэрэглэгч, 3 = дэлгүүр (Flutter: role 0/1 → энд 2/3 болгон хөрвүүлнэ).
+class AuthApiController extends Controller
+{
+    const ROLE_USER = 2;
+    const ROLE_SHOP = 3;
+    const ROLE_REPAIR = 5; // Засварын газар
+
+    /// Апп-аар өөрөө бүртгүүлж, нэвтэрч болох эрхүүд (admin нь зөвхөн веб).
+    const APP_ROLES = [self::ROLE_USER, self::ROLE_SHOP, self::ROLE_REPAIR];
+
+    /// Дэлгүүр, засварын газар — `shops` хүснэгтэд бүртгэлтэй бизнесийн эрхүүд.
+    const BUSINESS_ROLES = [self::ROLE_SHOP, self::ROLE_REPAIR];
+
+    /// GET /api/auth/role   бүртгүүлэхэд сонгох эрхүүд (roles хүснэгтээс). fat-ийн /api/auth/role-тэй адил.
+    function roles()
+    {
+        $roles = DB::table('roles')->whereIn('id', self::APP_ROLES)->whereNull('deleted_at')
+            ->orderBy('id')->select('id', 'name', 'display_name', 'description')->get();
+        return response()->json(['status' => true, 'data' => $roles]);
+    }
+
+    /// POST /api/auth/register
+    /// phone, password, name, role(role id: 2|3|5), [shop_name — дэлгүүр/засварын газрын нэр]
+    /// (хуучин апп: role 0 → 2, role 1 → 3). Хаягийг профайл дотор (/api/profile/update) оруулна.
+    function register()
+    {
+        $role = (int) request('role');
+        if ($role === 0) $role = self::ROLE_USER;       // хуучин апп
+        elseif ($role === 1) $role = self::ROLE_SHOP;   // хуучин апп
+        if (!in_array($role, self::APP_ROLES, true)) {
+            return response()->json(['status' => false, 'msg' => 'Бүртгүүлэх эрхээ сонгоно уу']);
+        }
+        $isBusiness = in_array($role, self::BUSINESS_ROLES, true);
+
+        $rules = [
+            'phone' => ['required', 'regex:/^\d{8}$/'],
+            'password' => 'required|min:4',
+            'name' => 'required',
+        ];
+        if ($isBusiness) {
+            $rules['shop_name'] = 'required';
+        }
+        $validator = Validator::make(request()->all(), $rules);
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'error' => $validator->errors(),
+                'msg' => 'Талбарыг зөв бөглөнө үү!',
+            ]);
+        }
+
+        $phone = trim(request('phone'));
+        if (DB::table('users')->where('phone', $phone)->whereNull('deleted_at')->exists()) {
+            return response()->json(['status' => false, 'msg' => 'Энэ дугаар бүртгэлтэй байна!']);
+        }
+
+        $userId = DB::transaction(function () use ($phone, $role, $isBusiness) {
+            $id = DB::table('users')->insertGetId([
+                'login' => $phone,
+                'phone' => $phone,
+                'password' => Hash::make(request('password')),
+                'role' => $role,
+                'first_name' => trim(request('name')),
+                'email' => $phone . '@car-health.mn',
+                'register_number' => 'ch' . $phone,
+                'status' => 1,
+            ]);
+            if ($isBusiness) {
+                DB::table('shops')->insert([
+                    'user_id' => $id,
+                    'name' => trim(request('shop_name')),
+                    'address' => trim((string) request('shop_address')) ?: null,
+                    'contact_name' => trim(request('name')),
+                    'status' => 'pending',
+                ]);
+            }
+            return $id;
+        });
+
+        return $this->respondWithToken($phone, request('password'), 'Амжилттай бүртгэгдлээ', $userId);
+    }
+
+    /// POST /api/auth/login   phone, password   (эрхийг серверээс хариуны `data.role`-д буцаана; апп түүгээр дэлгэц сонгоно)
+    function login()
+    {
+        $validator = Validator::make(request()->only('phone', 'password'), [
+            'phone' => 'required',
+            'password' => 'required',
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['status' => false, 'error' => $validator->errors(), 'msg' => 'Талбарыг гүйцэд бөглөнө үү!']);
+        }
+        return $this->respondWithToken(trim(request('phone')), request('password'), 'Амжилттай нэвтэрлээ');
+    }
+
+    /// GET /api/auth/me  (Authorization: Bearer <token>)
+    function me()
+    {
+        $user = auth()->user();
+        if (!$user) {
+            return response()->json(['status' => false, 'msg' => 'Нэвтрэх шаардлагатай'], 401);
+        }
+        return response()->json(['status' => true, 'data' => self::payload($user->id)]);
+    }
+
+    private function respondWithToken($phone, $password, $msg, $userId = null)
+    {
+        $user = DB::table('users')->where('phone', $phone)->whereNull('deleted_at')->first();
+        if (!$user) {
+            return response()->json(['status' => false, 'msg' => 'Та бүртгэлгүй байна', 'error' => 'Unauthorized']);
+        }
+        if ((string) $user->status === '0') {
+            return response()->json(['status' => false, 'msg' => 'Таны бүртгэл идэвхгүй байна', 'error' => 'Inactive']);
+        }
+        // Апп-аар зөвхөн хэрэглэгч, дэлгүүр, засварын газар нэвтэрнэ (admin нь веб).
+        if (!in_array((int) $user->role, self::APP_ROLES, true)) {
+            return response()->json(['status' => false, 'msg' => 'Энэ эрхээр апп-д нэвтрэх боломжгүй']);
+        }
+        try {
+            // .env-ийн JWT_TTL (30 мин) богино тул апп-ын token-ийг 30 хоног хүчинтэй болгоно.
+            $token = JWTAuth::claims(['exp' => Carbon::now()->addDays(30)->timestamp])
+                ->attempt(['phone' => $phone, 'password' => $password]);
+        } catch (JWTException $e) {
+            return response()->json(['status' => false, 'msg' => 'Алдаа гарлаа!', 'exception' => $e->getMessage()], 500);
+        }
+        if (!$token) {
+            return response()->json(['status' => false, 'msg' => 'Нэвтрэх нэр эсвэл нууц үг буруу байна', 'error' => 'Unauthorized'], 401);
+        }
+        return response()->json([
+            'status' => true,
+            'msg' => $msg,
+            'data' => self::payload($user->id),
+            'token' => $token,
+        ]);
+    }
+
+    /// Апп-д хэрэгтэй талбарууд (нууц үг, дотоод талбаргүй).
+    public static function payload($userId)
+    {
+        $u = DB::table('users')->where('id', $userId)
+            ->select('id', 'phone', 'role', 'first_name as name', 'avatar')->first();
+        $u->role = (int) $u->role;
+        $u->is_shop = in_array($u->role, self::BUSINESS_ROLES, true);
+        $u->shop = $u->is_shop
+            ? DB::table('shops')->where('user_id', $userId)->whereNull('deleted_at')
+                ->select(array_merge(
+                    ['id', 'name', 'address', 'logo', 'description', 'status'],
+                    // `lat`, `lng` багана migration ажиллахаас өмнө байхгүй байж болно
+                    Schema::hasColumn('shops', 'lat') ? ['lat', 'lng'] : [],
+                    Schema::hasColumn('shops', 'contact_phone') ? ['contact_phone'] : []
+                ))->first()
+            : null;
+        if ($u->shop && property_exists($u->shop, 'lat')) {
+            $u->shop->lat = $u->shop->lat === null ? null : (float) $u->shop->lat;
+            $u->shop->lng = $u->shop->lng === null ? null : (float) $u->shop->lng;
+        }
+        return $u;
+    }
+}

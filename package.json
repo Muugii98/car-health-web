@@ -1,0 +1,63 @@
+{
+    "private": true,
+    "resolutions": {
+        "webpack": "5.96.1"
+    },
+    "scripts": {
+        "dev": "npm run development",
+        "ldev": "cross-env process.env.section=lambda npm run development",
+        "development": "mix",
+        "start": "mix watch",
+        "lstart": "cross-env process.env.section=lambda mix watch",
+        "watch-poll": "mix watch -- --watch-options-poll=1000",
+        "hot": "mix watch --hot",
+        "lhot": "cross-env process.env.section=lambda mix watch --hot",
+        "prod": "npm run rm && npm run production && npm run lproduction",
+        "rm": "rm -f ./public/mix-manifest.json 2&> /dev/null",
+        "production": "mix --production",
+        "lproduction": "cross-env process.env.section=lambda mix --production"
+    },
+    "devDependencies": {
+        "laravel-mix": "^6.0.6",
+        "laravel-mix-merge-manifest": "^2.0.0",
+        "lodash": "^4.17.19",
+        "postcss": "^8.1.14",
+        "sass": "^1.32.7",
+        "sass-loader": "8.*",
+        "sw-precache-webpack-plugin": "^1.0.0",
+        "vue-loader": "^15.9.5",
+        "vue-template-compiler": "^2.6.12"
+    },
+    "dependencies": {
+        "@lambda-platform/locale": "^1.0.1",
+        "@tinymce/tinymce-vue": "^5.1.1",
+        "axios": "1.7.4",
+        "bootstrap": "5.0.0",
+        "cross-env": "^7.0.3",
+        "echarts": "^5.1.1",
+        "element-ui": "^2.15.1",
+        "gmap-vue": "^3.5.4",
+        "iview": "^3.5.4",
+        "jquery": "^3.6.0",
+        "leaflet": "^1.7.1",
+        "leaflet-draw": "^1.0.4",
+        "leaflet-rotatedmarker": "^0.2.0",
+        "leaflet.gridlayer.googlemutant": "^0.12.1",
+        "moment": "^2.29.1",
+        "popper.js": "^1.16.1",
+        "socket.io-client": "^4.8.3",
+        "vue": "^2.6.12",
+        "vue-echarts": "^6.0.0-rc.5",
+        "vue-fullscreen": "^2.3.1",
+        "vue-i18n": "^8.26.8",
+        "vue-js-modal": "^2.0.1",
+        "vue-router": "^3.5.1",
+        "vue-slimscroll": "^1.0.1",
+        "vue-socket.io": "2.1.1-b",
+        "vue-splitpane": "^1.0.6",
+        "vue2-leaflet": "^2.6.0",
+        "vue2-leaflet-fullscreen": "^1.0.0",
+        "vue2-leaflet-markercluster": "^3.1.0",
+        "vuex": "^3.6.2"
+    }
+}

@@ -1,0 +1,45 @@
+# bin/deploy.sh (rsync) серверт ХУУЛАХГҮЙ файлууд. Синтакс .gitignore-той адил:
+#   /зам  — төслийн root-оос, зам/ — зөвхөн хавтас, *.ext — хаана ч хамаагүй.
+# vendor/ болон bootstrap/cache/*.php-г script өөрөө алгасна (--vendor флагаар хуулна).
+
+# Git, editor, локал хэрэгслүүд
+/.git/
+/.vscode/
+/.idea/
+/.claude/
+.DS_Store
+/.editorconfig
+/.gitattributes
+/.gitignore
+/.styleci.yml
+/.deployignore
+/CLAUDE.md
+/README.md
+/bin/
+/branch_structure.json
+/temp_*.bat
+/docker-compose*.yml
+/Homestead.*
+/composer_dev.json
+
+# Серверийн өгөгдөл/тохиргоо — ХЭЗЭЭ Ч дарж бичихгүй
+/.env
+/.env.*
+/storage/
+/public/storage
+/public/uploaded/
+/public/hot
+
+# Frontend эх код, build хэрэгсэл (bundle-ийг локал дээр build хийгээд public/assets-аар хуулна)
+/node_modules/
+/resources/assets/
+/package.json
+/package-lock.json
+/yarn.lock
+/webpack.*.js
+*.map
+
+# Тест
+/tests/
+/phpunit.xml
+/.phpunit.result.cache

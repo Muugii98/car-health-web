@@ -1,0 +1,425 @@
+@import "settings";
+@import "template";
+@import "tabsstyle";
+@import "report";
+@import "color";
+@import "widget";
+@import "modal";
+
+html,
+body {
+  font-family: "Roboto", sans-serif !important;
+}
+
+// Layout засвар: lambda-ийн paper.css дээр `.paper-theme{display:flex}` ба `main{width:100%}` байдаг тул
+// main нь viewport-ийн бүтэн өргөнтэй болж, sidebar-ийн өргөнөөр (207px / 72px) баруун тийш халина —
+// хуудасны баруун хэсэг (хүснэгтийн fixed "Үйлдэл" багана, товчнууд) харагдахгүй болдог.
+// main-ийг sidebar-аас үлдсэн зайг л эзлэх flex item болгож, sidebar-ийг шахагдахгүй болгоно.
+.paper-theme.aside-page {
+  > .sidebar {
+    flex: 0 0 auto;
+  }
+
+  > main {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+.hidden {
+  display: none;
+}
+
+.ivu_menu {
+  font-size: 12px !important;
+}
+
+.mbsubtable {
+  .ivu-table-cell {
+    font-size: 12px;
+  }
+}
+
+.splitdiv {
+  border: 1px dashed #eee;
+  width: 100%;
+  float: left;
+  position: relative;
+  left: 0;
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+.mblabel {
+  text-align: right;
+  vertical-align: middle;
+  font-size: 12px;
+  color: #495060;
+  line-height: 1;
+  -webkit-box-sizing: border-box;
+  box-sizing: border-box;
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+.flt-opt {
+  margin-bottom: 15px;
+}
+
+.list {
+  list-style: none;
+  height: 200px;
+  overflow: auto;
+  width: 100%;
+
+  li {
+    border: solid 1px #eeeeee;
+    padding: 0 0 0 20px;
+    margin-bottom: 3px;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    height: 30px;
+
+    span {
+      align-content: flex-start;
+    }
+
+    .list-action {
+      margin-left: auto;
+      visibility: hidden;
+
+      a {
+        display: inline-block;
+        text-align: center;
+        height: 30px;
+        width: 30px;
+        padding: 8px 0;
+        font-size: 13px;
+        border-left: dashed 1px #4c99f1;
+        color: #666666;
+      }
+    }
+
+    &:hover {
+      border: dashed 1px #4c99f1;
+
+      .list-action {
+        visibility: visible;
+
+        a {
+          &:hover {
+            color: #4c99f1;
+          }
+        }
+      }
+    }
+  }
+}
+
+.flex-page {
+    display: flex;
+}
+
+.custom-nav {
+    list-style: none;
+    padding: 0;
+    margin: 10px 0;
+
+    li {
+        a {
+            display: flex;
+            align-items: center;
+            padding: 10px 20px;
+            color: #b6c4d1;
+            font-size: 13px;
+            transition: all .2s ease;
+
+            i {
+                margin-right: 10px;
+                font-size: 16px;
+            }
+
+            &:hover,
+            &.router-link-active {
+                color: #fff;
+                background: rgba(255,255,255,.05);
+            }
+        }
+    }
+}
+
+// Car Health админ хуудсууд (dashboard, orders, shops)
+.ch-page {
+  padding: 24px;
+  position: relative;
+  .ch-title {
+    margin: 0 0 16px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #141414;
+  }
+  .ch-stats {
+    margin-bottom: 16px;
+  }
+  .ch-stat {
+    margin-bottom: 16px;
+    border-radius: 12px;
+    .ch-stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .ch-stat-label {
+      margin-top: 4px;
+      color: #808695;
+      font-size: 13px;
+    }
+  }
+  .ch-card {
+    border-radius: 12px;
+  }
+  .ch-toolbar {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+}
+
+// Sidebar-ийн sub menu (components/MenuNav.vue)
+.ch-nav {
+  .ch-nav-parent {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    .ch-nav-arrow {
+      margin-left: auto;
+      font-size: 10px;
+      transition: transform .2s;
+    }
+  }
+  .has-children.open > .ch-nav-parent .ch-nav-arrow {
+    transform: rotate(180deg);
+  }
+  .ch-subnav {
+    list-style: none;
+    margin: 0;
+    padding: 2px 0 6px;
+    li a {
+      display: block;
+      padding: 8px 12px 8px 52px;
+      font-size: 13px;
+      opacity: .75;
+      &.active, &:hover {
+        opacity: 1;
+      }
+    }
+  }
+}
+.sidebar.collapsed .ch-nav .ch-subnav,
+.sidebar.collapsed .ch-nav .ch-nav-arrow {
+  display: none !important;
+}
+
+// Захиалга / хүсэлтийн дэлгэрэнгүй drawer
+.ch-detail {
+  .ch-detail-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    h4 {
+      margin: 0 auto 0 0;
+      font-size: 18px;
+    }
+  }
+  h5 {
+    margin: 20px 0 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #eee;
+    font-size: 13px;
+    color: #ff5a00;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    row-gap: 6px;
+    margin: 0;
+    dt {
+      color: #808695;
+    }
+    dd {
+      margin: 0;
+      word-break: break-word;
+    }
+  }
+  .ch-photos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+    img {
+      width: 92px;
+      height: 92px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #eee;
+    }
+  }
+  .ch-empty {
+    color: #808695;
+  }
+  .ch-offer {
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    .ch-offer-head {
+      display: flex;
+      justify-content: space-between;
+    }
+    .ch-offer-price {
+      font-weight: 700;
+      color: #ff5a00;
+    }
+    .ch-offer-meta, .ch-offer-note {
+      margin-top: 4px;
+      font-size: 12px;
+      color: #515a6e;
+    }
+  }
+}
+
+// Дэлгэрэнгүй modal: босоо чиглэлд төвд, их агуулгатай бол дотроо гүйлгэнэ
+.ch-center-modal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  .ivu-modal {
+    top: 0;
+  }
+  .ch-modal-body {
+    position: relative;
+    min-height: 120px;
+    max-height: 70vh;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+}
+
+// Дэлгэрэнгүй modal-ын card хэсгүүд
+.ch-center-modal .ch-modal-body {
+  background: #f5f6fa;
+  margin: -16px;
+  padding: 16px;
+  max-height: 72vh;
+}
+.ch-detail {
+  .ch-box {
+    background: #fff;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(20, 20, 20, .06);
+    &:last-child {
+      margin-bottom: 0;
+    }
+    h5 {
+      margin-top: 0;
+    }
+  }
+  .ch-box-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    h4 {
+      margin: 0 auto 0 0;
+      font-size: 18px;
+    }
+  }
+  .ch-bank {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #fff6f0;
+    border: 1px dashed #ffb48a;
+    .ch-bank-title {
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: #c24500;
+    }
+    .ch-empty {
+      margin: 0;
+    }
+  }
+}
+
+// Дэлгүүрт шилжүүлэх card
+.ch-detail .ch-payout {
+  border: 1px solid #ffb48a;
+  .ch-payout-alert {
+    margin-bottom: 10px;
+  }
+  .ch-payout-amount {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #fff6f0;
+    .ch-payout-label {
+      font-size: 12px;
+      color: #808695;
+    }
+    .ch-payout-value {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #ff5a00;
+    }
+  }
+  .ch-copy-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+// Dashboard: дэлгүүрийн тайлан
+.ch-page .ch-report {
+  margin-top: 16px;
+  .ch-report-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .ch-report-total {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
+    > div {
+      flex: 1 1 120px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #fff6f0;
+      span {
+        display: block;
+        font-size: 12px;
+        color: #808695;
+      }
+      b {
+        font-size: 18px;
+        color: #141414;
+      }
+    }
+  }
+}

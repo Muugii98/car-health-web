@@ -1,0 +1,395 @@
+{
+    "select-language": {
+        "sl_select_language": "Select language",
+        "sl_choose": "Choose"
+    },
+    "onboarding-1": {
+        "ob_1_title": "Let's have the best vacation with us",
+        "ob_1_desc": "One of the most important things when traveling is a place to rest. Recently, Mongolians have become more adventurous when traveling. Based on our survey of over 3,000 domestic travelers, we share with you where people prefer to stay while traveling.",
+        "ob_1_next": "Next",
+        "ob_1_skip": "Skip"
+    },
+    "onboarding-2": {
+        "ob_2_title": "Travel made easy in your hands"
+    },
+    "onboarding-3": {
+        "ob_3_title": "Let’s discover the world with us"
+    },
+    "login-page": {
+        "lp_welcome_to_nomadic": "Welcome to Nomadic",
+        "lp_please_login_to_your_account": "Please login to your account",
+        "lp_phone_umber": "Phone Number",
+        "lp_enter_your_number": "Enter your number",
+        "lp_password": "Password",
+        "lp_forgot_password": "Forgot Password?",
+        "lp_utasnii_dugaaraa_oruulnuu": "Enter your phone number!",
+        "lp_nuuts_vgee_oruulnuu": "Enter your password!",
+        "lp_login": "Login",
+        "lp_dont_have_account": "Don’t have an account?",
+        "lp_register": "Register"
+    },
+    "terms-of-service": {
+        "tos_title": "Terms of Service",
+        "tos_vilchilgeeni_nohtsol_zowshroh": "Agree to the Terms of Service!",
+        "tos_continue": "Continue"
+    },
+    "register-page": {
+        "rp_welcome_to_nomadic": "Welcome to Nomadic",
+        "rp_lets_create_your_account_first": "Let’s create your account first",
+        "rp_full_name": "Full Name",
+        "rp_enter_your_username": "Enter your username",
+        "rp_neree_oruulnuu": "Enter your name!",
+        "rp_phone_number": "Phone Number",
+        "rp_enter_your_phone": "Enter your number",
+        "rp_validation_phone": "Enter your phone number!",
+        "rp_agree_continue": "Agree and Continue",
+        "rp_have_an_account": "Have an account?",
+        "rp_login": "Login"
+    },
+    "forgot-password-page": {
+        "fpp_enter_phone_number_well_send_code": "Enter the phone number, we’ll send the code",
+        "fpp_forgot_password": "Forgot Password",
+        "fpp_phone_number": "Phone Number",
+        "fpp_enter_phone_number": "Enter your number",
+        "fpp_validation_phone": "Enter your phone number!",
+        "fpp_send_code": "Send Code"
+    },
+    "verify-phone-page": {
+        "vpp_verify_your_account": "Verify Your Account",
+        "vpp_description": "We’ve send verification code to",
+        "vpp_verification_code": "Verification Code",
+        "vpp_resend": "Resend",
+        "vpp_validation_code": "Enter your verification code!",
+        "vpp_continue": "Continue",
+        "vpp_didnt_receive_the_code": "Didn’t receive the code?"
+    },
+    "create-new-password": {
+        "cnp_title": "Create New Password",
+        "cnp_description": "We’ve send verification code to",
+        "cnp_password": "Password",
+        "cnp_validation_password": "Enter your password!",
+        "cnp_confirm_password": "Confirm Password",
+        "cnp_nuuts_vgee_oruulnuu": "Enter your password!",
+        "cnp_nuuts_vg_taarhgvi_bn": "Password does not match!",
+        "cnp_continue": "Continue"
+    },
+    "register-confirm-dialog": {
+        "rcd_create_password_success": "Create Password Success",
+        "rcd_description": "We have create your password. Please remember your password, Thank you!",
+        "rrcd_login": "Login"
+    },
+    "main-page": {
+        "mp_home": "Home",
+        "mp_search": "Search",
+        "mp_booking": "Booking",
+        "mp_profile": "Profile"
+    },
+    "home-page": {
+        "hp_hello": "Hello",
+        "hp_search": "Search",
+        "hp_recommended": "Recommended",
+        "hp_popular": "Popular",
+        "hp_trending": "Trending",
+        "hp_favorite": "Favorite",
+        "hp_recently_booked": "Other hotel",
+        "hp_see_all": "See All",
+        "hp_empty": "There is no data for that category."
+    },
+    "search-page": {
+        "sp_search": "Search",
+        "sp_all_hotel": "All Hotel",
+        "sp_recommended": "Recommended",
+        "sp_popular": "Popular",
+        "sp_favorite": "Favorite"
+    },
+    "booking-page": {
+        "bp_my_booking": "My Booking",
+        "bp_ongoing": "Ongoing",
+        "bp_completed": "Completed",
+        "bp_canceled": "Canceled",
+        "bp_cancel_booking": "Cancel Booking",
+        "bp_view_ticket": "View Ticket",
+        "bp_pending": "Payment is pending",
+        "bp_pay_book": "To pay"
+    },
+    "profile-screen": {
+        "ps_profile": "Profile",
+        "ps_edit_profile": "Edit Profile",
+        "ps_payment": "Payment",
+        "ps_language": "Language",
+        "ps_notifications": "Notifications",
+        "ps_security": "Security",
+        "ps_help": "Help",
+        "ps_dark_theme": "Dark Theme",
+        "ps_log_out": "Logout",
+        "ps_are_you_sure_want_logout": "Are you sure you want to log out?",
+        "ps_yes_logout": "Yes, Logout",
+        "ps_cancel": "Cancel",
+        "ps_bookmark": "Hotel Bookmark",
+        "ps_terms_of_conditions": "Terms of conditions"
+    },
+    "pick-image-page": {
+        "pip_camera": "camera",
+        "pip_choose_tool": "Choose tool",
+        "pip_gallery": "Gallery"
+    },
+    "admin_navbar": {
+        "an_users": "Consumers",
+        "an_hotel": "Hotel",
+        "an_room": "Room",
+        "an_room_type": "Room type",
+        "an_notification": "Notice",
+        "an_merchant": "Merchant",
+        "an_notification_type": "Notification type",
+        "an_hotel_report": "Hotel report",
+        "an_house_request": "Request to add an ad"
+    },
+    "admin_users_grid": {
+        "aug_handah_erh": "Right of access",
+        "aug_name": "Name",
+        "aug_phone": "Phone",
+        "aug_image": "Image",
+        "aug_created_at": "Creation date",
+        "aug_confirmed": "Confirmed",
+        "aug_confirm_code": "Verification code",
+        "aug_firstname": "Firstname",
+        "aug_lastname": "Lastname",
+        "aug_email": "Email",
+        "aug_merchant": "Merchant",
+        "aug_login_name": "Login name",
+        "aug_password": "Password"
+    },
+    "admin_category": {
+        "ac_directory": "Directory",
+        "ac_bank_register": "Bank register",
+        "ac_bank_account": "Bank account",
+        "ac_contact_us": "To contact",
+        "ac_version_control": "Version control",
+        "ac_variations": "Variations",
+        "ac_content": "Content",
+        "ac_hotel_type": "Hotel types",
+        "ac_room_types": "Room types",
+        "ac_hotel_amenities": "Hotel amenities",
+        "ac_room_amenities": "Room amenities",
+        "ac_category": "Category",
+        "ac_city": "City"
+    },
+    "admin_hotel": {
+        "ah_thumb": "Thumb",
+        "ah_name": "Name",
+        "ah_about": "About",
+        "ah_rate": "Evaluation",
+        "ah_location": "Location",
+        "ah_address": "Address",
+        "ah_phone": "Telephone",
+        "ah_email": "E-mail",
+        "ah_language": "language",
+        "ah_country": "Country",
+        "ah_status": "Status",
+        "ah_avg_price": "Average price",
+        "ah_merchant": "Merchant",
+        "ah_hotel_general_information": "Information about the hotel",
+        "ah_hotel_name": "Hotel name",
+        "ah_hotel_about": "About the hotel",
+        "ah_hotel_status": "Visibility",
+        "ah_is_suggest": "Offer",
+        "ah_hotel_avg_price": "Average price",
+        "ah_hotel_picture": "Picture",
+        "ah_thumbnail": "thumbnail",
+        "ah_gallery": "Gallery",
+        "ah_select_content_image": "Content image",
+        "ah_merchant_language": "Merchant && Language",
+        "ah_city": "City",
+        "ah_contact": "Contact",
+        "ah_amenities": "Amenties",
+        "ah_feature": "Features",
+        "ah_category": "Category",
+        "ah_back": "Back",
+        "ah_save": "Save",
+        "ah_add_hotel": "Add hotel",
+        "ah_hotel": "Hotel",
+        "ah_main_edit": "Edit",
+        "ah_val_title": "Enter your title",
+        "ah_val_description": "Enter your detailed description",
+        "ah_val_phone": "Enter your phone number",
+        "ah_val_email": "Please enter your email address",
+        "ah_val_merchant": "Select your merchant",
+        "ah_val_lang": "Select your language",
+        "ah_val_country": "Please enter your country",
+        "ah_val_image": "Enter your photo",
+        "ah_val_average": "Enter average price",
+        "ah_val_address": "Enter your address",
+        "ah_val_location": "Enter your location",
+        "ah_message_information": "Information",
+        "ah_img_file_incorrect": "The file format is incorrect",
+        "ah_img_file_format": "File format of",
+        "ah_img_file_choose": "is incorrect, please select jpg or png.",
+        "ah_message_size_limit": "Exceeding file size limit",
+        "ah_message_file": "File",
+        "ah_message_too_large": "is too large, no more than 2M",
+        "ah_message_five_img": "Up to five pictures can be uploaded.",
+        "ah_message_success": "Success!",
+        "ah_message_fail": "Fail!"
+    },
+    "admin_room": {
+        "ar_room_type": "Room type",
+        "ar_room_number": "Sequence",
+        "ar_login_code": "Login code",
+        "ar_status": "Status",
+        "ar_created_at": "Created at",
+        "ar_add_room": "Add a room",
+        "ar_room": "The room",
+        "ar_merchant": "Merchant",
+        "ar_hotel": "Hotel",
+        "ar_back": "Back",
+        "ar_save": "Save",
+        "ar_rooms": "Rooms",
+        "ar_val_field": "Please fill in the field",
+        "ar_room_code": "Enter your room code",
+        "ar_room_delete": "Delete",
+        "ar_room_add": "Room add Room add",
+        "ar_val_room_type": "Select a room type"
+    },
+    "admin_room_type": {
+        "art_name": "Name",
+        "art_price": "Price",
+        "art_created_at": "Created at",
+        "art_room_type": "Room type",
+        "art_merchant": "Merchant",
+        "art_edit": "Edit",
+        "art_add": "Add a room type",
+        "art_room_general": "Basic room information",
+        "art_hotel": "Hotel",
+        "art_room_name": "Name of the room",
+        "art_room_price": "Room price",
+        "art_room_image": "Picture of the room",
+        "art_room_feature": "Features of the room",
+        "art_room_amenities": "Amenities",
+        "art_btn_back": "Back",
+        "art_btn_save": "Save",
+        "art_view_img": "View Image",
+        "art_val_title": "Enter your title",
+        "art_val_hotel": "Select your hotel",
+        "art_val_room": "Select your room",
+        "art_val_room_price": "Please enter the room price"
+    },
+    "admin_grid_noti": {
+        "agn_language": "Language",
+        "agn_type": "Type",
+        "agn_content": "Content",
+        "agn_deeplink": "Deeplink",
+        "agn_created_at": "Created at",
+        "agn_target_user": "Target user",
+        "agn_title": "Title"
+    },
+    "admin_grid_noti_type": {
+        "agnt_title": "Title",
+        "agnt_icon": "Icon",
+        "agnt_color": "Color"
+    },
+    "admin_merchant": {
+        "am_admin": "Admin",
+        "am_name": "Name",
+        "am_about": "About",
+        "am_logo": "Logo",
+        "am_lang": "Language",
+        "am_created": "Creation time",
+        "am_room_accept": "Release the room"
+    },
+    "admin_merchant_navbar": {
+        "amn_workers": "Workers",
+        "amn_hotel": "Hotel",
+        "amn_room": "Room",
+        "amn_room_type": "Room type",
+        "amn_room_check": "Accepting the room",
+        "amn_all_booking": "Booking"
+    },
+    "hotel-detail-screen": {
+        "hds_gallery_photos": "Gallery Photos",
+        "hds_see_all": "See All",
+        "hds_amenities": "Amenities",
+        "hds_description": "Description",
+        "hds_location": "Location",
+        "hds_show_map": "Show Map",
+        "hds_room_options": "Room options",
+        "hds_more_details": "More details",
+        "hds_price": "Price:",
+        "hds_select_customize": "Select and customize",
+        "hds_review": "Review",
+        "hds_show_more": "Show more",
+        "hds_more": "More",
+        "hds_night": "Night",
+        "hds_select_room": "Select Room!"
+    },
+    "hotel-list-component-page": {
+        "hlcp_reviews": "Reviews",
+        "hlcp_night": "Night"
+    },
+    "bookmark-list-page": {
+        "blp_empty": "There are no saved stations",
+        "blp_hotel_bookmark": "Hotel Bookmark"
+    },
+    "other-hotel-list-page": {
+        "ohlp_title": "Hotel List"
+    },
+    "gallery-hotel-photos-page": {
+        "ghpp_title": "Gallery Hotel Photos"
+    },
+    "hotel-amenities-detail-page": {
+        "hadp_title": "Hotel Amenities",
+        "hadp_popular_amenities": "Popular amenities"
+    },
+    "hotel-location-page": {
+        "hlp_title": "Hotel Location",
+        "hlp_show_google_maps": "Show google maps"
+    },
+    "room-detail-page": {
+        "rdp_title": "Room information",
+        "rdp_room_options": "Room options",
+        "rdp_price": "Price:",
+        "rdp_price_information": "Price information",
+        "rdp_room_amenities": "Room amenitiess"
+    },
+    "edit-profile-page": {
+        "epp_edit_profile": "Edit Profile",
+        "epp_firstname": "Firstname",
+        "epp_lastname": "Lastname",
+        "epp_birthday": "Birthday",
+        "epp_email": "Email",
+        "epp_phone": "Phone",
+        "epp_update": "Update",
+        "epp_male": "Male",
+        "epp_female": "Female",
+        "epp_choose_gender": "Select your gender"
+    },
+    "filter-page": {
+        "fp_filter_hotel": "Filter Hotel",
+        "fp_start_date": "Start date",
+        "fp_end_date": "End date",
+        "fp_city": "City",
+        "fp_see_all": "See All",
+        "fp_sort_results": "Sort Results",
+        "fp_star_rating": "Star Rating",
+        "fp_price_range_night": "Price Range Per Night",
+        "fp_amenities": "Amenities",
+        "fp_reset": "Reset",
+        "fp_apply_filter": "Apply Filter",
+        "fp_select_city": "Select city",
+        "fp_choose_start_date": "Choose start date",
+        "fp_choose_end_date": "Choose end date",
+        "fp_choose": "Choose"
+    },
+    "hotel_report_screen": {
+        "hrs_report_the_hotel": "Report the Hotel",
+        "hrs_empty_field": "There is an empty field.!!!",
+        "hrs_please_describe_the_problem": "Please describe the problem",
+        "hrs_maximum_word": "Maximum word",
+        "hrs_submit": "Submit",
+        "hrs_cancel": "Cancel",
+        "hrs_write_your_comment": "Write your comment!!!",
+        "hrs_description": "We take inappropriate user behavior and user generated content very seriously at talked. Please click on Report immediately if you believe there is a violation of the talked Community Guidelines"
+    },
+    "admin_house": {
+        "admin_house_show": "See more"
+    }
+}

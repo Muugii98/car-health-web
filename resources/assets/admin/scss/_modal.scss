@@ -1,0 +1,295 @@
+$primary: #22a6b3;
+.candidate-modal {
+    .candidate-modal-header {
+        display: flex;
+        align-items: center;
+        height: 50px;
+        border-bottom: solid 1px #dedede;
+
+        h1.modal-title {
+            flex: 1;
+            font-size: 15px;
+            text-transform: uppercase;
+            padding-left: 15px;
+            color: $primary;
+        }
+
+        .ivu-btn {
+            margin-right: 10px;
+        }
+
+        .modal-actions {
+            height: 50px;
+
+            a {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                height: 50px;
+                width: 50px;
+                border-left: solid 1px #dedede;
+
+                i {
+                    font-size: 18px;
+                    color: $primary;
+                }
+
+                &:hover {
+                    i {
+                        color: $primary;
+                    }
+                }
+            }
+        }
+    }
+    .candidate-modal-body {
+        padding: 4px 20px;
+        .fieldset {
+            padding: 10px 18px;
+            margin-bottom: 20px;
+            border: 1px solid silver;
+            border-radius: 5px;
+
+            legend {
+                margin-top: -20px;
+                background-color: white;
+                padding: 0 10px;
+                font-size: 12px;
+                font-weight: 600;
+                margin-bottom: 10px;
+            }
+        }
+        .group-ivu {
+            display: list-item;
+            padding-left: 10px;
+            .ivu-radio-wrapper {
+                display: block;
+            }
+        }
+        .tabs-style1 > .ivu-tabs-card > .ivu-tabs-content {
+            height: auto;
+            margin-top: -16px;
+        }
+
+        .tabs-style1 > .ivu-tabs-card > .ivu-tabs-content > .ivu-tabs-tabpane {
+            background: #fff;
+            padding: 16px;
+        }
+
+        .tabs-style1 > .ivu-tabs.ivu-tabs-card > .ivu-tabs-bar .ivu-tabs-tab {
+            border-color: transparent;
+        }
+
+        .tabs-style1 > .ivu-tabs-card > .ivu-tabs-bar .ivu-tabs-tab-active {
+            border-color: #fff;
+            color: $primary;
+            border: 1px solid $primary !important;
+        }
+    }
+}
+.ads-modal {
+    .ads-modal-header {
+        display: flex;
+        align-items: center;
+        height: 50px;
+        border-bottom: solid 1px #dedede;
+
+        h1.modal-title {
+            flex: 1;
+            font-size: 15px;
+            text-transform: uppercase;
+            padding-left: 15px;
+            color: $primary;
+        }
+
+        .ivu-btn {
+            margin-right: 10px;
+        }
+
+        .modal-actions {
+            height: 50px;
+
+            a {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                height: 50px;
+                width: 50px;
+                border-left: solid 1px #dedede;
+
+                i {
+                    font-size: 18px;
+                    color: $primary;
+                }
+
+                &:hover {
+                    i {
+                        color: $primary;
+                    }
+                }
+            }
+        }
+        .ads-status{
+            margin: 0 10px;
+            .card{
+                display: flex;
+                flex-direction: row;
+                justify-content: center;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 6px;
+                border-radius: 5px;
+                padding: 4px 6px;
+            }
+            .cancel{
+                border: 1px solid red;
+                i{
+                    font-size: 12px;
+                    color: red;
+                }
+                .title{
+                    color: red;
+                }
+            }
+            .request{
+                border: 1px solid $primary;
+                i{
+                    font-size: 12px;
+                    color: $primary;
+                }
+                .title{
+                    color: $primary;
+                }
+            }
+            .approved{
+                border: 1px solid #0ea614;
+                i{
+                    font-size: 12px;
+                    color: #0ea614;
+                }
+                .title{
+                    color: #0ea614;
+                }
+
+            }
+
+        }
+    }
+}
+.answer-image {
+    width: 100px;
+    height: 100px;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+}
+
+
+// ---------------------------------------------------------------------------
+// Системээс гарах modal — header (lambda UserControl.vue) болон sidebar (app.vue) хоёулаа
+// ижил markup ашиглана: .logout-modal-body > .logout-icon / .logout-title / .logout-desc / .logout-actions
+// paper.css дээрх хуучин `.logout-modal .ivu-modal-body{display:flex;padding:0}` дүрмийг дарж бичнэ
+// (bundle.css нь paper.css-ийн дараа ачаалагддаг тул ижил specificity-тэй сонгогч хангалттай).
+// ---------------------------------------------------------------------------
+$logout-danger: #ed4014;
+$logout-danger-bg: #fdecea;
+$logout-text: #17233d;
+$logout-muted: #808695;
+
+body .logout-modal {
+    .ivu-modal-content {
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 16px 48px rgba(0, 0, 0, .18);
+    }
+
+    .ivu-modal-header,
+    .ivu-modal-footer {
+        display: none;
+    }
+
+    .ivu-modal-body {
+        display: block;
+        padding: 0;
+        overflow: hidden;
+    }
+
+    .logout-modal-body {
+        padding: 32px 28px 24px;
+        text-align: center;
+    }
+
+    .logout-icon {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 16px;
+        border-radius: 50%;
+        background: $logout-danger-bg;
+        color: $logout-danger;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        .ivu-icon {
+            font-size: 30px;
+            line-height: 1;
+        }
+    }
+
+    .logout-title {
+        margin: 0 0 8px;
+        font-size: 18px;
+        font-weight: 600;
+        color: $logout-text;
+    }
+
+    .logout-desc {
+        margin: 0 0 24px;
+        font-size: 13px;
+        line-height: 1.6;
+        color: $logout-muted;
+    }
+
+    .logout-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+    }
+
+    .logout-btn {
+        flex: 1;
+        height: 40px;
+        padding: 0 16px;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        font-size: 14px;
+        font-weight: 500;
+        font-family: inherit;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: background .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
+        outline: none;
+
+        .ivu-icon { font-size: 16px; }
+
+        &.cancel {
+            background: #fff;
+            border-color: #dcdee2;
+            color: #515a6e;
+
+            &:hover { border-color: #b1b6bd; color: $logout-text; background: #f8f8f9; }
+        }
+
+        &.confirm {
+            background: $logout-danger;
+            border-color: $logout-danger;
+            color: #fff;
+
+            &:hover { background: darken($logout-danger, 6%); border-color: darken($logout-danger, 6%); }
+            &:active { box-shadow: 0 0 0 3px rgba(237, 64, 20, .2); }
+        }
+    }
+}

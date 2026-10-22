@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0e3f38"/>
+      <stop offset="60%" stop-color="#0c342f"/>
+      <stop offset="100%" stop-color="#092824"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#3a8c74" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#2f7a63" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#2f7a63" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="barrelBody" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0a352f"/>
+      <stop offset="45%" stop-color="#12564a"/>
+      <stop offset="100%" stop-color="#0a352f"/>
+    </linearGradient>
+    <linearGradient id="barrelTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1c6f5d"/>
+      <stop offset="100%" stop-color="#12564a"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#a9762c"/>
+      <stop offset="50%" stop-color="#e8b84f"/>
+      <stop offset="100%" stop-color="#a9762c"/>
+    </linearGradient>
+    <linearGradient id="drop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e8b84f"/>
+      <stop offset="100%" stop-color="#a9762c"/>
+    </linearGradient>
+    <linearGradient id="horizon1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0a332d"/>
+      <stop offset="100%" stop-color="#082722"/>
+    </linearGradient>
+    <linearGradient id="horizon2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#062019"/>
+      <stop offset="100%" stop-color="#04150f"/>
+    </linearGradient>
+    <filter id="soft" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="55"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#bg)"/>
+
+  <!-- glow behind the drums -->
+  <circle cx="1150" cy="330" r="340" fill="url(#glow)" filter="url(#soft)"/>
+
+  <!-- ripple rings, top-left -->
+  <g fill="none" stroke="#c99a4a" stroke-width="2" opacity="0.35">
+    <circle cx="150" cy="205" r="40"/>
+    <circle cx="150" cy="205" r="72"/>
+    <circle cx="150" cy="205" r="104"/>
+  </g>
+
+  <!-- falling oil droplets -->
+  <path d="M245,110 C245,90 265,70 265,70 C265,70 285,90 285,110 C285,124 275,134 265,134 C255,134 245,124 245,110 Z"
+        fill="url(#drop)"/>
+  <path d="M292,150 C292,138 305,124 305,124 C305,124 318,138 318,150 C318,159 312,166 305,166 C298,166 292,159 292,150 Z"
+        fill="url(#drop)"/>
+
+  <!-- oil drum, tall -->
+  <g transform="translate(1195,185)">
+    <rect x="0" y="0" width="185" height="310" rx="8" fill="url(#barrelBody)"/>
+    <ellipse cx="92.5" cy="0" rx="92.5" ry="20" fill="url(#barrelTop)"/>
+    <rect x="0" y="55" width="185" height="26" fill="url(#gold)"/>
+    <rect x="0" y="210" width="185" height="26" fill="url(#gold)"/>
+  </g>
+
+  <!-- oil drum, short -->
+  <g transform="translate(1382,255)">
+    <rect x="0" y="0" width="125" height="210" rx="6" fill="url(#barrelBody)"/>
+    <ellipse cx="62.5" cy="0" rx="62.5" ry="14" fill="url(#barrelTop)"/>
+    <rect x="0" y="38" width="125" height="18" fill="url(#gold)"/>
+    <rect x="0" y="142" width="125" height="18" fill="url(#gold)"/>
+  </g>
+
+  <!-- wavy horizon -->
+  <path d="M0,660 C220,630 380,690 620,655 C860,620 1020,680 1260,650 C1400,634 1520,655 1600,645 L1600,900 L0,900 Z"
+        fill="url(#horizon1)"/>
+  <path d="M0,760 C240,730 420,780 680,752 C920,726 1100,780 1360,752 C1460,741 1540,752 1600,748 L1600,900 L0,900 Z"
+        fill="url(#horizon2)"/>
+</svg>

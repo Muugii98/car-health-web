@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Авто Сэлбэг — Машинаа тохирох сэлбэгийг нэг дороос ол</title>
+    <meta name="description" content="Машинаа бүртгүүлээд хэрэгтэй сэлбэгээ хүс. Сэлбэгийн дэлгүүрүүд үнийн санал ирүүлнэ — та харьцуулж сонгоод StorePay, Pocket-оор хуваан төлнө.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,600;1,800;1,900&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root{--o:#ff5a00;--ink:#141414;--bg:#f5f4f1;--mut:#5b5b5b;--w:#fff}
+        *{box-sizing:border-box;margin:0;padding:0}
+        html{scroll-behavior:smooth}
+        body{font-family:'Manrope',system-ui,sans-serif;color:var(--ink);background:var(--w);line-height:1.5}
+        a{color:inherit;text-decoration:none}
+        .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+        h1,h2,h3,.logo,.num{font-family:'Exo 2','Manrope',sans-serif;font-style:italic;font-weight:900}
+        .eyebrow{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--o);margin-bottom:14px}
+        .btn{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:#fff;padding:12px 22px;border-radius:10px;font-weight:700;font-size:14px}
+        .btn.o{background:var(--o)}
+        section{padding:72px 0}
+        h2{font-size:clamp(28px,4vw,40px);line-height:1.1;margin-bottom:36px}
+
+        header{position:sticky;top:0;background:#fff;border-bottom:1px solid #ececec;z-index:10}
+        header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+        .logo{display:block;line-height:0}
+        .logo img{height:34px;width:auto;display:block}
+        footer .logo img{height:30px}
+        nav{display:flex;align-items:center;gap:26px;font-size:13px;font-weight:600}
+        nav .btn{padding:9px 18px;font-size:13px}
+
+        .hero{background:var(--bg)}
+        .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+        .pill{display:inline-block;background:#ffe2cf;color:#c24500;font-size:11px;font-weight:700;letter-spacing:.1em;padding:7px 14px;border-radius:99px;text-transform:uppercase;margin-bottom:24px}
+        h1{font-size:clamp(40px,6vw,58px);line-height:1.05;margin-bottom:22px}
+        h1 em{color:var(--o)}
+        .hero p{color:var(--mut);max-width:420px;margin-bottom:28px}
+        .stores{display:flex;gap:12px;flex-wrap:wrap}
+        .stores .btn{gap:10px;padding:10px 18px;line-height:1.2}
+        .stores .btn span{display:flex;flex-direction:column}
+        .stores small{font-size:9px;font-weight:500;opacity:.8}
+        .phone{justify-self:center;width:260px;max-width:100%;border-radius:38px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.25);border:6px solid var(--ink);background:var(--ink);line-height:0}
+        .phone img{width:100%;height:auto;display:block}
+
+        .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+        .step{border-top:3px solid var(--o);padding-top:14px}
+        .num{font-size:30px;color:var(--o)}
+        .step h3,.card h3{font-size:15px;font-style:normal;font-family:'Manrope',sans-serif;font-weight:800;margin:6px 0}
+        .step p,.card p{font-size:12px;color:var(--mut)}
+        .alt{background:var(--bg)}
+        .card{background:#fff;border-radius:14px;padding:22px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+        .ico{width:34px;height:34px;border-radius:9px;background:#ffe9db;color:var(--o);display:grid;place-items:center;margin-bottom:16px;font-weight:800}
+
+        .cta{background:var(--o);color:var(--ink);padding:48px 0}
+        .cta .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+        .cta h2{margin-bottom:8px;max-width:640px}
+        .cta p{font-size:13px}
+        .cta .btns{display:flex;gap:12px;align-items:center}
+        .pay{display:inline-flex;align-items:center;gap:8px;background:#fff;border-radius:10px;height:48px;padding:0 20px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+        .pay .sp{width:26px;height:26px}
+        .pay b{font-family:'Manrope',sans-serif;font-size:17px;font-weight:800;color:#0052ff}
+        .pay .pk{height:28px;width:auto}
+
+        .dark{background:var(--ink);color:#fff}
+        .dark .wrap{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+        .dark h2{font-size:clamp(26px,3.5vw,32px)}
+        .dark p{color:#bbb;font-size:13px;margin-bottom:22px;max-width:420px}
+        .feat{background:#222;border:1px solid #2e2e2e;border-radius:12px;padding:16px 18px;margin-bottom:12px;font-size:12px;color:#aaa}
+        .feat b{display:block;color:#fff;font-size:13px;margin-bottom:2px}
+        .feat b:before{content:"✓ ";color:var(--o)}
+
+        .faq{max-width:640px;margin:0 auto}
+        .faq h2{margin-bottom:28px}
+        details{border-bottom:1px solid #e5e5e5;padding:16px 0}
+        summary{font-weight:700;font-size:14px;cursor:pointer}
+        details p{margin-top:8px;font-size:13px;color:var(--mut)}
+
+        footer{background:var(--bg);padding:36px 0;font-size:12px;color:var(--mut)}
+        footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+        footer .r{color:var(--ink);line-height:1.8}
+
+        @media(max-width:860px){
+            nav a:not(.btn){display:none}
+            .hero .wrap,.dark .wrap{grid-template-columns:1fr}
+            .grid4{grid-template-columns:1fr 1fr}
+            section{padding:52px 0}
+        }
+        @media(max-width:520px){.grid4{grid-template-columns:1fr}}
+    </style>
+</head>
+<body>
+<header>
+    <div class="wrap">
+        <a href="/" class="logo"><img src="/images/logo.jpg" alt="Авто Сэлбэг"></a>
+        <nav>
+            <a href="#how">Хэрхэн ажилладаг</a>
+            <a href="#users">Хэрэглэгчид</a>
+            <a href="#shops">Дэлгүүрүүдэд</a>
+            <a href="#contact">Холбоо барих</a>
+            <a href="#download" class="btn">Апп татах</a>
+        </nav>
+    </div>
+</header>
+
+<section class="hero" id="download">
+    <div class="wrap">
+        <div>
+            <span class="pill">Машины сэлбэгийн платформ</span>
+            <h1>Машиндаа тохирох сэлбэгийг <em>нэг дороос</em> ол</h1>
+            <p>Машинаа бүртгүүлээд хэрэгтэй сэлбэгээ хүс. Сэлбэгийн дэлгүүрүүд үнийн санал ирүүлнэ — та харьцуулж сонгоод, StorePay, Pocket-оор хуваан төлнө.</p>
+            <div class="stores">
+                <a class="btn" href="#"><svg viewBox="0 0 384 512" width="20" height="24" fill="currentColor" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg><span><small>Татаж авах</small>App Store</span></a>
+                <a class="btn" href="#"><svg viewBox="0 0 512 512" width="22" height="24" aria-hidden="true"><path fill="#00d3ff" d="M48 59.5v393c0 9 4.7 16.3 11.5 20.2L285 256 59.5 39.3C52.7 43.200 48 50.500 48 59.500z"/><path fill="#00f076" d="M366 177.400 285 256l81 78.600 91.800-52.200c19.300-11 19.300-29 0-40L366 177.400z" transform="translate(0 0)"/><path fill="#ff3a44" d="M285 256 59.500 472.700c7.600 4.300 17.400 4.100 28-1.900L366 334.600 285 256z"/><path fill="#ffd500" d="M285 256 366 177.400 87.500 40.200c-10.600-6-20.400-6.200-28-1.900L285 256z"/></svg><span><small>Татаж авах</small>Google Play</span></a>
+            </div>
+        </div>
+        <div class="phone"><img src="/images/app-screen.jpg" alt="Авто Сэлбэг аппын нүүр хуудас"></div>
+    </div>
+</section>
+
+<section id="how">
+    <div class="wrap">
+        <div class="eyebrow">Хэрхэн ажилладаг вэ</div>
+        <h2>Дөрвөн энгийн алхам</h2>
+        <div class="grid4">
+            <div class="step"><div class="num">01</div><h3>Машинаа бүртгэ</h3><p>Загвар, он, рамын дугаараа нэг удаа оруулна.</p></div>
+            <div class="step"><div class="num">02</div><h3>Хүсэлт илгээ</h3><p>Хэрэгтэй сэлбэгээ зурагтай нь бичээд илгээнэ.</p></div>
+            <div class="step"><div class="num">03</div><h3>Саналаа харьцуул</h3><p>Дэлгүүрүүдийн үнэ, үнэлгээ, баталгааг нэг дор харна.</p></div>
+            <div class="step"><div class="num">04</div><h3>Сонгоод төл</h3><p>Очиж авах эсвэл хүргүүлэх, StorePay, Pocket-оор төлнө.</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="alt" id="users">
+    <div class="wrap">
+        <div class="eyebrow">Машин эзэмшигчдэд</div>
+        <h2>Зах болон сэлбэгийн дэлгүүрээр явж өөрийн үнэт цагаа алдалгүй сэлбэгээ хялбар, түргэн шуурхай олоорой</h2>
+        <div class="grid4">
+            <div class="card"><div class="ico">✓</div><h3>Зөвхөн тохирох сэлбэг</h3><p>Машинаа бүртгүүлбэл буруу сэлбэг авах эрсдэл багасна.</p></div>
+            <div class="card"><div class="ico">▥</div><h3>Үнэ харьцуулах</h3><p>Олон дэлгүүрийн санаалаас хамгийн тохиромжтойг сонгоно.</p></div>
+            <div class="card"><div class="ico">☆</div><h3>Үнэлгээ ба баталгаа</h3><p>Дэлгүүр бүрийн үнэлгээ, баталгааны хугацааг харна.</p></div>
+            <div class="card"><div class="ico">◔</div><h3>Цаг хэмнэлт</h3><p>Дэлгүүр дэлгүүрээр явж, утсаар асуух шаардлагагүй.</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="cta">
+    <div class="wrap">
+        <div>
+            <h2>Сэлбэгээ одоо ав, төлбөрөө хувааж төл</h2>
+            <p>Машин гэнэт эдэрсэн ч засвараа хойшлуулах хэрэггүй. Аппаас шууд StorePay эсвэл Pocket сонгоорой.</p>
+        </div>
+        <div class="btns"><span class="pay"><img src="/images/storepay.svg" alt="" class="sp"><b>StorePay</b></span><span class="pay"><img src="/images/pocket.png" alt="Pocket" class="pk"></span></div>
+    </div>
+</section>
+
+<section class="dark" id="shops">
+    <div class="wrap">
+        <div>
+            <div class="eyebrow">Сэлбэгийн дэлгүүрүүдэд</div>
+            <h2>Таны сэлбэгийг хайж буй хэрэглэгчид шууд танд ирнэ</h2>
+            <p>Бараагаа нэг бүрчлэн бүртгэх шаардлагагүй. Ирсэн хүсэлтэд үнийн санал илгээхэд л хангалттай.</p>
+            <a href="#contact" class="btn o">Дэлгүүрээ бүртгүүлэх</a>
+        </div>
+        <div>
+            <div class="feat"><b>Шинэ хэрэглэгч</b>Таны чиглэлийн сэлбэгийн хүсэлтүүд мэдэгдлээр ирнэ.</div>
+            <div class="feat"><b>Хуваан төлөх боломж</b>StorePay, Pocket нь үнэтэй сэлбэгийн борлуулалтыг дэмжинэ.</div>
+            <div class="feat"><b>Засварын газрууд</b>Тогтмол худалдан авдаг засварын газруудтай холбогдоно.</div>
+            <div class="feat"><b>Эхний жил сарын төлбөргүй</b>Зөвхөн аппаар хийсэн борлуулалтаас [___%] шимтгэл.</div>
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="faq">
+        <h2>Түгээмэл асуултууд</h2>
+        <details><summary>Сэлбэг машинд минь тохирохгүй бол яах вэ?</summary><p>[Бушаалт, солилтын журам — дэлгүүртэй тохиролцсон нөхцөлөө энд бичнэ.]</p></details>
+        <details><summary>Хүргэлт хийдэг үү?</summary><p>[Хүргэлтийн бүс, хугацаа, үнийг энд бичнэ.]</p></details>
+        <details open><summary>Хуваан төлөхөд ямар нөхцөл байдаг вэ?</summary><p>Хуваан төлөх нөхцөлийг StorePay, Pocket тус бүр өөрсдөө тогтоодог. Төлбөр хийх үедээ нөхцөлөө харах боломжтой.</p></details>
+    </div>
+</section>
+
+<footer id="contact">
+    <div class="wrap">
+        <div><a href="/" class="logo"><img src="/images/logo.jpg" alt="Авто Сэлбэг"></a><div style="margin-top:12px">© {{ date('Y') }} [Компанийн нэр]</div></div>
+        <div class="r"><strong>Холбоо барих</strong><br>Утас: [___ ___ ___]<br>Имэйл: [имэйл хаяг]<br>Facebook: [хуудасны нэр]</div>
+    </div>
+</footer>
+</body>
+</html>

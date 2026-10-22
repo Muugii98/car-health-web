@@ -1,0 +1,111 @@
+<?php
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware('auth:api')->get('/user', function (Request $request) {
+    return $request->user();
+});
+
+Route::post('/check-version', 'App\Http\Controllers\ApiController@checkAppVersion');
+
+/// Мобайл апп (car-health) болон админ вэбийн нийтлэг endpoint-ууд.
+/// baseUrl: http://car-health.mn/  →  /api/...
+Route::namespace('App\Http\Controllers')
+    ->prefix('car-health')
+    ->group(function ($router) {
+        $router->post('/upload', 'ApiController@upload');
+        $router->post('/upload/delete', 'ApiController@deleteUploadFileToServer');
+    });
+
+/// Мобайл аппын бүртгэл / нэвтрэлт: /api/auth/*
+Route::namespace('App\Http\Controllers')
+    ->prefix('auth')
+    ->group(function ($router) {
+        $router->get('/role', 'AuthApiController@roles');
+        $router->post('/register', 'AuthApiController@register');
+        $router->post('/login', 'AuthApiController@login');
+        $router->get('/me', 'AuthApiController@me');
+    });
+
+/// Мобайл аппын профайл: /api/profile/*
+Route::namespace('App\Http\Controllers')
+    ->prefix('profile')
+    ->group(function ($router) {
+        $router->post('/update', 'ProfileController@update');
+    });
+
+/// Хүргэлтийн хаяг: /api/address/*
+Route::namespace('App\Http\Controllers')
+    ->prefix('address')
+    ->group(function ($router) {
+        $router->get('/list', 'AddressController@list');
+        $router->post('/save', 'AddressController@save');
+        $router->post('/default', 'AddressController@setDefault');
+        $router->post('/delete', 'AddressController@delete');
+    });
+
+/// Хэрэглэгчийн гараж: /api/car/*
+Route::namespace('App\Http\Controllers')
+    ->prefix('car')
+    ->group(function ($router) {
+        $router->get('/catalog', 'CarController@catalog');
+        $router->get('/list', 'CarController@list');
+        $router->post('/save', 'CarController@save');
+        $router->post('/default', 'CarController@setDefault');
+        $router->post('/delete', 'CarController@delete');
+    });
+
+/// Мэдэгдэл: /api/notification/*
+Route::namespace('App\Http\Controllers')
+    ->prefix('notification')
+    ->group(function ($router) {
+        $router->get('/list', 'NotificationController@list');
+        $router->post('/read', 'NotificationController@read');
+        $router->post('/read-all', 'NotificationController@readAll');
+    });
+
+/// Апп-ын агуулга (Тусламж гэх мэт): /api/content/*
+Route::namespace('App\Http\Controllers')
+    ->prefix('content')
+    ->group(function ($router) {
+        $router->get('/help', 'ContentController@help');
+    });
+
+/// Сэлбэгийн ангилал: /api/category/*
+Route::namespace('App\Http\Controllers')
+    ->prefix('category')
+    ->group(function ($router) {
+        $router->get('/list', 'CategoryController@list');
+    });
+
+/// Сэлбэгийн хүсэлт: /api/request/*
+Route::namespace('App\Http\Controllers')
+    ->prefix('request')
+    ->group(function ($router) {
+        $router->get('/list', 'RequestController@list');
+        $router->post('/create', 'RequestController@create');
+        $router->get('/offers', 'RequestController@offers');
+    });
+
+/// Захиалга: /api/order/*
+Route::namespace('App\Http\Controllers')
+    ->prefix('order')
+    ->group(function ($router) {
+        $router->get('/list', 'OrderController@list');
+        $router->post('/create', 'OrderController@create');
+    });
+
+/// Дэлгүүрийн тал (ирсэн хүсэлт, үнийн санал): /api/shop/*
+Route::namespace('App\Http\Controllers')
+    ->prefix('shop')
+    ->group(function ($router) {
+        $router->get('/requests', 'ShopRequestController@requests');
+        $router->post('/offer', 'ShopRequestController@offer');
+        $router->get('/orders', 'ShopRequestController@orders');
+        $router->post('/order/status', 'ShopRequestController@orderStatus');
+        $router->get('/report', 'ShopRequestController@report');
+        $router->get('/products', 'ShopProductController@list');
+        $router->post('/product/save', 'ShopProductController@save');
+        $router->post('/product/delete', 'ShopProductController@delete');
+    });

@@ -1,0 +1,11 @@
+[
+    {
+        "relation": ["delegate_permission/common.handle_all_urls"],
+        "target": {
+            "namespace": "android_app",
+            "package_name": "com.bitsoft.eazy",
+            "sha256_cert_fingerprints":
+            ["B8:8B:E7:0F:2A:CA:AB:7E:01:21:74:57:D1:DF:0A:FF:0B:D6:73:80:47:AA:42:AB:B7:BD:E0:ED:AA:D3:A0:E6"]
+        }
+    }
+]

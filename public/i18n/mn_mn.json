@@ -1,0 +1,395 @@
+{
+    "select-language": {
+        "sl_select_language": "Хэл сонгох",
+        "sl_choose": "Сонгох"
+    },
+    "onboarding-1": {
+        "ob_1_title": "Амралтаа хамгийн сайхан өнгөрүүлцгээе",
+        "ob_1_desc": "Аялахад хамгийн чухал зүйлүүдийн нэг бол амрах газар юм. Сүүлийн үед Монголчууд аялахдаа илүү адал явдал эрэлхийлэх хандлагатай болсон байна. Бидний 3000 гаруй дотоодын аялагчдаас авсан судалгаагаар хүмүүс аяллын үеэр хаана байрлахыг илүүд үздэг болсон та",
+        "ob_1_next": "Дараачийн",
+        "ob_1_skip": "Алгасах"
+    },
+    "onboarding-2": {
+        "ob_2_title": "Аялал таны гарт хялбар боллоо"
+    },
+    "onboarding-3": {
+        "ob_3_title": "Бидэнтэй хамт ертөнцийг нээцгээе"
+    },
+    "login-page": {
+        "lp_welcome_to_nomadic": "Nomadic-д тавтай морил",
+        "lp_please_login_to_your_account": "Өөрийн бүртгэлээр нэвтэрнэ үү",
+        "lp_phone_umber": "Утасны дугаар",
+        "lp_enter_your_number": "Дугаараа оруулна уу",
+        "lp_password": "Нууц үг",
+        "lp_forgot_password": "Нууц үгээ мартсан?",
+        "lp_utasnii_dugaaraa_oruulnuu": "Утасны дугаараа оруулна уу!",
+        "lp_nuuts_vgee_oruulnuu": "Нууц үгээ оруулна уу!",
+        "lp_login": "Нэвтрэх",
+        "lp_dont_have_account": "Бүртгэлгүй юу?",
+        "lp_register": "Бүртгүүлэх"
+    },
+    "terms-of-service": {
+        "tos_title": "Үйлчилгээний нөхцөл",
+        "tos_vilchilgeeni_nohtsol_zowshroh": "Үйлчилгээний нөхцөлийг зөвшөөрнө үү!",
+        "tos_continue": "Үргэлжлүүлэх"
+    },
+    "register-page": {
+        "rp_welcome_to_nomadic": "Nomadic-д тавтай морил",
+        "rp_lets_create_your_account_first": "Эхлээд таны бүртгэлийг үүсгэцгээе",
+        "rp_full_name": "Нэр",
+        "rp_enter_your_username": "Хэрэглэгчийн нэрээ оруулна уу",
+        "rp_neree_oruulnuu": "Нэрээ оруулна уу!",
+        "rp_phone_number": "Утасны дугаар",
+        "rp_enter_your_phone": "Дугаараа оруулна уу",
+        "rp_validation_phone": "Утасны дугаараа оруулна уу!",
+        "rp_agree_continue": "Үргэлжлүүлэх",
+        "rp_have_an_account": "Бүртгэлтэй юу?",
+        "rp_login": "Нэвтрэх"
+    },
+    "forgot-password-page": {
+        "fpp_enter_phone_number_well_send_code": "Утасны дугаараа оруулна уу, бид кодыг илгээх болно",
+        "fpp_forgot_password": "Нууц үгээ мартсан",
+        "fpp_phone_number": "Утасны дугаар",
+        "fpp_enter_phone_number": "Дугаараа оруулна уу",
+        "fpp_validation_phone": "Утасны дугаараа оруулна уу!",
+        "fpp_send_code": "Код илгээх"
+    },
+    "verify-phone-page": {
+        "vpp_verify_your_account": "Дансаа баталгаажуулна уу",
+        "vpp_description": "Бид баталгаажуулах кодыг илгээсэн",
+        "vpp_verification_code": "Баталгаажуулах код",
+        "vpp_resend": "Дахин илгээх",
+        "vpp_validation_code": "Баталгаажуулах кодоо оруулна уу!",
+        "vpp_continue": "Үргэлжлүүлэх",
+        "vpp_didnt_receive_the_code": "Кодоо хүлээж аваагүй юу?"
+    },
+    "create-new-password": {
+        "cnp_title": "Шинэ нууц үг үүсгэх",
+        "cnp_description": "Бид баталгаажуулах кодыг илгээсэн",
+        "cnp_password": "Нууц үг",
+        "cnp_validation_password": "Нууц үгээ оруулна уу!",
+        "cnp_confirm_password": "Нууц үгээ баталгаажуулна уу",
+        "cnp_nuuts_vgee_oruulnuu": "Нууц үгээ оруулна уу",
+        "cnp_nuuts_vg_taarhgvi_bn": "Нууц үг таарахгүй байна!",
+        "cnp_continue": "Үргэлжлүүлэх"
+    },
+    "register-confirm-dialog": {
+        "rcd_create_password_success": "Нууц үг амжилттай үүслээ",
+        "rcd_description": "Бид таны нууц үгийг үүсгэсэн. Нууц үгээ санаарай, баярлалаа!",
+        "rrcd_login": "Нэвтрэх"
+    },
+    "main-page": {
+        "mp_home": "Нүүр",
+        "mp_search": "Хайлт",
+        "mp_booking": "Захиалга",
+        "mp_profile": "Профайл"
+    },
+    "home-page": {
+        "hp_hello": "Сайн уу",
+        "hp_search": "Хайх",
+        "hp_recommended": "Санал болгох",
+        "hp_popular": "Алдартай",
+        "hp_trending": "Тренд",
+        "hp_favorite": "Дуртай",
+        "hp_recently_booked": "Бусад зочид буудал",
+        "hp_see_all": "Харах",
+        "hp_empty": "Тухайн категорид хамаарах дата байхгүй байна."
+    },
+    "search-page": {
+        "sp_search": "Хайх",
+        "sp_all_hotel": "Бүх зочид буудал",
+        "sp_recommended": "Санал болгох",
+        "sp_popular": "Алдартай",
+        "sp_favorite": "Дуртай"
+    },
+    "booking-page": {
+        "bp_my_booking": "Миний захиалга",
+        "bp_ongoing": "Дуусаагүй",
+        "bp_completed": "Дууссан",
+        "bp_canceled": "Цуцлагдсан",
+        "bp_cancel_booking": "Захиалгыг цуцлах",
+        "bp_view_ticket": "Тасалбар үзэх",
+        "bp_pending": "Төлбөр хүлээгдэж байгаа",
+        "bp_pay_book": "Төлбөр төлөх"
+    },
+    "profile-screen": {
+        "ps_profile": "Профайл",
+        "ps_edit_profile": "Хувийн мэдээллийг засварлах",
+        "ps_payment": "Төлбөр",
+        "ps_language": "Хэл",
+        "ps_notifications": "Мэдэгдэл",
+        "ps_security": "Аюулгүй байдал",
+        "ps_help": "Тусламж",
+        "ps_dark_theme": "Dark Theme",
+        "ps_log_out": "Гарах",
+        "ps_are_you_sure_want_logout": "Та гарахдаа итгэлтэй байна уу?",
+        "ps_yes_logout": "Тийм ээ, гарах",
+        "ps_cancel": "Цуцлах",
+        "ps_bookmark": "Хадгалсан буудал",
+        "ps_terms_of_conditions": "Үйлчилгээний нөхцөл"
+    },
+    "pick-image-page": {
+        "pip_camera": "камер",
+        "pip_choose_tool": "Хэрэгсэл сонгох",
+        "pip_gallery": "Галерей"
+    },
+    "admin_navbar": {
+        "an_users": "Хэрэглэгчид",
+        "an_hotel": "Буудал",
+        "an_room": "Өрөө",
+        "an_room_type": "Өрөөний төрөл",
+        "an_notification": "Мэдэгдэл",
+        "an_merchant": "Мерчант",
+        "an_notification_type": "Мэдэгдлийн төрөл",
+        "an_hotel_report": "Буудлын тайлан",
+        "an_house_request": "Зар нэмэх хүсэлт"
+    },
+    "admin_users_grid": {
+        "aug_handah_erh": "Хандах эрх",
+        "aug_name": "Нэр",
+        "aug_phone": "Утас",
+        "aug_image": "Зураг",
+        "aug_created_at": "Үүсгэсэн огноо",
+        "aug_confirmed": "Баталгаажсан эсэх",
+        "aug_confirm_code": "Баталгаажуулах код",
+        "aug_firstname": "Нэр",
+        "aug_lastname": "Овог",
+        "aug_email": "И-мэйл",
+        "aug_merchant": "Мерчант",
+        "aug_login_name": "Нэвтрэх нэр",
+        "aug_password": "Нууц үг"
+    },
+    "admin_category": {
+        "ac_directory": "Лавлах",
+        "ac_bank_register": "Банк бүртгэл",
+        "ac_bank_account": "Банкны данс",
+        "ac_contact_us": "Хобоо барих",
+        "ac_version_control": "Хувилбарын удирдлага",
+        "ac_variations": "Хувилбарууд",
+        "ac_content": "Контент",
+        "ac_hotel_type": "Буудлын онцлогын төрлүүд",
+        "ac_room_types": "Өрөөний онцлогын төрлүүд",
+        "ac_hotel_amenities": "Буудлын тохь тух",
+        "ac_room_amenities": "Өрөөний тохь тух",
+        "ac_category": "Категори",
+        "ac_city": "Хот"
+    },
+    "admin_hotel": {
+        "ah_thumb": "Зураг",
+        "ah_name": "Нэр",
+        "ah_about": "Тухай",
+        "ah_rate": "Үнэлгээ",
+        "ah_location": "Байршил",
+        "ah_address": "Хаяг",
+        "ah_phone": "Утас",
+        "ah_email": "И-мэйл",
+        "ah_language": "Хэл",
+        "ah_country": "Улс",
+        "ah_status": "Төлөв",
+        "ah_avg_price": "Дундаж үнэ",
+        "ah_merchant": "Мерчант",
+        "ah_hotel_general_information": "Буудлын үдсэн мэдээлэл",
+        "ah_hotel_name": "Буудлын нэр",
+        "ah_hotel_about": "Буудлыг тухай",
+        "ah_hotel_status": "Харагдах эсэх",
+        "ah_is_suggest": "Санал болгох",
+        "ah_hotel_avg_price": "Дундаж үнэ",
+        "ah_hotel_picture": "Зураг",
+        "ah_thumbnail": "Өнгөц зураг",
+        "ah_gallery": "Галерей",
+        "ah_select_content_image": "Контент зураг",
+        "ah_merchant_language": "Мерчант && Хэл",
+        "ah_city": "Хот",
+        "ah_contact": "Холбоо барих",
+        "ah_amenities": "Тав тухтай байдал",
+        "ah_feature": "Онцлог",
+        "ah_category": "Категори",
+        "ah_back": "Буцах",
+        "ah_save": "Хадгалах",
+        "ah_add_hotel": "Буудал нэмэх",
+        "ah_hotel": "Буудал",
+        "ah_main_edit": "Засах",
+        "ah_val_title": "Гарчигаа оруулна уу",
+        "ah_val_description": "Дэлгэрэнгүй тайлбараа оруулна уу",
+        "ah_val_phone": "Утасны дугаараа оруулна уу",
+        "ah_val_email": "И-мэйл хаягаа оруулна уу",
+        "ah_val_merchant": "Мерчантаа сонгоно уу",
+        "ah_val_lang": "Хэлээ сонгоно уу",
+        "ah_val_country": "Улсаа оруулна уу",
+        "ah_val_image": "Зургаа оруулна уу",
+        "ah_val_average": "Дундаж үнэ оруулна уу",
+        "ah_val_address": "Хаягаа оруулна уу",
+        "ah_val_location": "Байршилаа оруулна уу",
+        "ah_message_information": "Мэдээлэл",
+        "ah_img_file_incorrect": "Файлын формат буруу байна",
+        "ah_img_file_format": "Файлын формат",
+        "ah_img_file_choose": "буруу байна, jpg эсвэл png сонгоно уу.",
+        "ah_message_size_limit": "Файлын хэмжээ хязгаараас хэтэрсэн байна",
+        "ah_message_file": "Файл",
+        "ah_message_too_large": "хэтэрхий том, 2М-ээс ихгүй байна",
+        "ah_message_five_img": "Тав хүртэл зураг байршуулах боломжтой.",
+        "ah_message_success": "Амжилт!",
+        "ah_message_fail": "Амжилтгүй!"
+    },
+    "admin_room": {
+        "ar_room_type": "Өрөөний төрөл",
+        "ar_room_number": "Дараалал",
+        "ar_login_code": "Нэвтрэх код",
+        "ar_status": "Төлөв",
+        "ar_created_at": "Үүсгэсэн огноо",
+        "ar_add_room": "Өрөө нэмэх",
+        "ar_room": "Өрөө",
+        "ar_merchant": "Мерчант",
+        "ar_hotel": "Буудал",
+        "ar_back": "Буцах",
+        "ar_save": "Хадгалах",
+        "ar_rooms": "Өрөөнүүд",
+        "ar_val_field": "Талбарыг бөглөнө үү",
+        "ar_room_code": "Өрөөний кодоо оруулна уу",
+        "ar_room_delete": "Устгах",
+        "ar_room_add": "Өрөө нэмэх",
+        "ar_val_room_type": "Өрөөний төрөл өө сонгоно уу"
+    },
+    "admin_room_type": {
+        "art_name": "Нэр",
+        "art_price": "Үнэ",
+        "art_created_at": "Үүсгэсэн огноо",
+        "art_room_type": "Өрөөний төрөл",
+        "art_merchant": "Мерчант",
+        "art_edit": "Засах",
+        "art_add": "Өрөөний төрөл нэмэх",
+        "art_room_general": "Өрөөний үндсэн мэдээлэл",
+        "art_hotel": "Буудал",
+        "art_room_name": "Өрөөний нэр",
+        "art_room_price": "Өрөөний үнэ",
+        "art_room_image": "Өрөөний зураг",
+        "art_room_feature": "Өрөөний онцлог",
+        "art_room_amenities": "Тав тухтай байдал",
+        "art_btn_back": "Буцах",
+        "art_btn_save": "Хадгалагах",
+        "art_view_img": "Зураг харах",
+        "art_val_title": "Гарчигаа оруулна уу",
+        "art_val_hotel": "Буудлаа сонгоно уу",
+        "art_val_room": "Өрөөгөө сонгоно уу",
+        "art_val_room_price": "Өрөөний үнээ оруулна уу"
+    },
+    "admin_grid_noti": {
+        "agn_language": "Хэл",
+        "agn_type": "Төрөл",
+        "agn_content": "Контент",
+        "agn_deeplink": "Холбоос",
+        "agn_created_at": "Үүсгэсэн огноо",
+        "agn_target_user": "Зорилтот хэрэглэгч",
+        "agn_title": "Гарчиг"
+    },
+    "admin_grid_noti_type": {
+        "agnt_title": "Гарчиг",
+        "agnt_icon": "Айкон",
+        "agnt_color": "Өнгө"
+    },
+    "admin_merchant": {
+        "am_admin": "Админ",
+        "am_name": "Нэр",
+        "am_about": "Тухай",
+        "am_logo": "Лого",
+        "am_lang": "Хэл",
+        "am_created": "Үүсгэсэн хугацаа",
+        "am_room_accept": "Өрөө суллах"
+    },
+    "admin_merchant_navbar": {
+        "amn_workers": "Ажилчид",
+        "amn_hotel": "Буудал",
+        "amn_room": "Өрөө",
+        "amn_room_type": "Өрөөний төрөл",
+        "amn_room_check": "Өрөө хүлээж авах",
+        "amn_all_booking": "Захиалга"
+    },
+    "hotel-detail-screen": {
+        "hds_gallery_photos": "Зургийн цомог",
+        "hds_see_all": "Бүгдийг харах",
+        "hds_amenities": "Тав тухтай байдал",
+        "hds_description": "Танилцуулга",
+        "hds_location": "Байршил",
+        "hds_show_map": "Газрын зураг харуулах",
+        "hds_room_options": "Өрөөний сонголтууд",
+        "hds_more_details": "Дэлэгэрнгүй харах",
+        "hds_price": "Үнэ:",
+        "hds_select_customize": "Сонгох",
+        "hds_review": "Сэтгэгдэл",
+        "hds_show_more": "Дэлгэрэнгүй харах",
+        "hds_more": "Бүгдийг харах",
+        "hds_night": "Шөнө",
+        "hds_select_room": "Өрөө сонгох!"
+    },
+    "hotel-list-component-page": {
+        "hlcp_reviews": "Сэтгэгдэл",
+        "hlcp_night": "Шөнө"
+    },
+    "bookmark-list-page": {
+        "blp_empty": "Хадгалсан буудал байхгүй байна",
+        "blp_hotel_bookmark": "Хадгалсан буудал"
+    },
+    "other-hotel-list-page": {
+        "ohlp_title": "Буудлын жагсаалт"
+    },
+    "gallery-hotel-photos-page": {
+        "ghpp_title": "Зочид буудлын зургийн цомог"
+    },
+    "hotel-amenities-detail-page": {
+        "hadp_title": "Зочид буудлын үйлчилгээ",
+        "hadp_popular_amenities": "Буудлын тохь тух"
+    },
+    "hotel-location-page": {
+        "hlp_title": "Буудлын байршил",
+        "hlp_show_google_maps": "Google газрын зураг дээр харах"
+    },
+    "room-detail-page": {
+        "rdp_title": "Өрөөний мэдээлэл",
+        "rdp_room_options": "Өрөөний сонголт",
+        "rdp_price": "Үнэ:",
+        "rdp_price_information": "Үнийн мэдээлэл",
+        "rdp_room_amenities": "Өрөөний тав тух"
+    },
+    "edit-profile-page": {
+        "epp_edit_profile": "Хувийн мэдээллийг засах",
+        "epp_firstname": "Нэр",
+        "epp_lastname": "Овог",
+        "epp_birthday": "Төрсөн өдөр",
+        "epp_email": "Имэйл",
+        "epp_phone": "Утас",
+        "epp_update": "Шинэчлэх",
+        "epp_male": "Эрэгтэй",
+        "epp_female": "Эмэгтэй",
+        "epp_choose_gender": "Хүйсээ сонгоно уу"
+    },
+    "filter-page": {
+        "fp_filter_hotel": "Буудлын шүүлтүүр",
+        "fp_start_date": "Эхлэх өдөр",
+        "fp_end_date": "Дуусах огноо",
+        "fp_city": "Хот",
+        "fp_see_all": "Бүгдийг харах",
+        "fp_sort_results": "Үр дүнг эрэмбэлэх",
+        "fp_star_rating": "Үнэлгээ",
+        "fp_price_range_night": "Нэг шөнийн үнийн хэмжээ",
+        "fp_amenities": "Тав тух",
+        "fp_reset": "Дахин тохируулах",
+        "fp_apply_filter": "Шүүлтүүр хэрэглэх",
+        "fp_select_city": "Хот оо сонгоно уу",
+        "fp_choose_start_date": "Эхлэх огноог сонгоно уу",
+        "fp_choose_end_date": "Дуусах огноог сонгоно уу",
+        "fp_choose": "Сонгох"
+    },
+    "hotel_report_screen": {
+        "hrs_report_the_hotel": "Зочид буудлын талаар мэдээлэх",
+        "hrs_empty_field": "Хоосон талбар байна.!!!",
+        "hrs_please_describe_the_problem": "Асуудлыг тайлбарлана уу",
+        "hrs_maximum_word": "Хамгийн их үг",
+        "hrs_submit": "Илгээх",
+        "hrs_cancel": "Цуцлах",
+        "hrs_write_your_comment": "Тайлбараа бичнэ үү!!!",
+        "hrs_description": "Бид ярилцахдаа хэрэглэгчийн зохисгүй үйлдэл болон хэрэглэгчийн үүсгэсэн контентыг маш нухацтай авч үздэг. Хэрэв та олон нийтийн удирдамжийг зөрчсөн гэж үзэж байгаа бол даруй мэдээлэх дээр дарна уу"
+    },
+    "admin_house": {
+        "admin_house_show": "Дэлгэрэнгүй харах"
+    }
+}
