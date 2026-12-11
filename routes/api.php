@@ -65,11 +65,20 @@ Route::namespace('App\Http\Controllers')
         $router->post('/read-all', 'NotificationController@readAll');
     });
 
+/// Утасны push токен (Firebase Cloud Messaging): /api/device/*
+Route::namespace('App\Http\Controllers')
+    ->prefix('device')
+    ->group(function ($router) {
+        $router->post('/token', 'DeviceController@register');
+        $router->post('/token/delete', 'DeviceController@remove');
+    });
+
 /// Апп-ын агуулга (Тусламж гэх мэт): /api/content/*
 Route::namespace('App\Http\Controllers')
     ->prefix('content')
     ->group(function ($router) {
         $router->get('/help', 'ContentController@help');
+        $router->get('/legal', 'ContentController@legal');
     });
 
 /// Сэлбэгийн ангилал: /api/category/*
@@ -94,6 +103,11 @@ Route::namespace('App\Http\Controllers')
     ->group(function ($router) {
         $router->get('/list', 'OrderController@list');
         $router->post('/create', 'OrderController@create');
+        $router->get('/detail', 'OrderController@detail');
+        $router->post('/paid', 'OrderController@paid');
+        $router->post('/receipt', 'OrderController@receipt');
+        $router->post('/complete', 'OrderController@complete');
+        $router->post('/review', 'OrderController@review');
     });
 
 /// Дэлгүүрийн тал (ирсэн хүсэлт, үнийн санал): /api/shop/*
@@ -104,8 +118,12 @@ Route::namespace('App\Http\Controllers')
         $router->post('/offer', 'ShopRequestController@offer');
         $router->get('/orders', 'ShopRequestController@orders');
         $router->post('/order/status', 'ShopRequestController@orderStatus');
+        $router->post('/order/confirm-paid', 'ShopRequestController@confirmPaid');
         $router->get('/report', 'ShopRequestController@report');
         $router->get('/products', 'ShopProductController@list');
         $router->post('/product/save', 'ShopProductController@save');
         $router->post('/product/delete', 'ShopProductController@delete');
+        $router->get('/bank-request', 'ShopBankController@show');
+        $router->post('/bank-request', 'ShopBankController@create');
+        $router->post('/bank-request/cancel', 'ShopBankController@cancel');
     });

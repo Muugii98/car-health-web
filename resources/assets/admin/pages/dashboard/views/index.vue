@@ -10,7 +10,31 @@
                 </Card>
             </Col>
         </Row>
-        <Card :bordered="false" class="ch-card">
+        <!-- Сар бүрийн борлуулалт: энэ сар өмнөх сартай харьцуулагдана -->
+        <Card :bordered="false" class="ch-card ch-month-card">
+            <p slot="title">Борлуулалт — өмнөх сартай харьцуулалт</p>
+            <div class="ch-month-cmp">
+                <div v-for="c in monthCompare" :key="c.label">
+                    <span>{{ c.label }}</span>
+                    <b :class="c.cls">{{ c.value }}</b>
+                </div>
+            </div>
+            <EChart :option="chartOption" :autoresize="true" class="ch-month-chart" />
+        </Card>
+
+        <!-- Дэлгүүр / засварын газарт эдгээр хүснэгт шаардлагагүй: зөвхөн өөрийн тоо,
+             график, тайлан харна. Админд бүх дэлгүүрийн жагсаалт харагдана. -->
+        <Card :bordered="false" class="ch-card" v-if="!d.is_shop">
+            <p slot="title">Топ 10 дэлгүүр (борлуулалт)</p>
+            <Table :columns="topColumns" :data="d.top_shops || []" no-data-text="Борлуулалт алга"></Table>
+        </Card>
+
+        <Card :bordered="false" class="ch-card" v-if="!d.is_shop">
+            <p slot="title">Төлбөр орсон дэлгүүрүүд</p>
+            <Table :columns="paidColumns" :data="d.paid_shops || []" no-data-text="Төлбөр орсон дэлгүүр алга"></Table>
+        </Card>
+
+        <Card :bordered="false" class="ch-card" v-if="!d.is_shop">
             <p slot="title">Сүүлийн идэвхтэй захиалгууд</p>
             <router-link slot="extra" to="/orders/placed">Бүгдийг харах</router-link>
             <Table :columns="columns" :data="d.recent_orders || []" :no-data-text="'Идэвхтэй захиалга алга'"></Table>
@@ -41,9 +65,19 @@
 
 <script>
 import {money, orderStatus, shopStatus, statusTag} from '../../common/format';
+import EChart from '../../../components/EChart.vue';
+import {use} from 'echarts/core';
+import {BarChart} from 'echarts/charts';
+import {GridComponent, TooltipComponent} from 'echarts/components';
+import {CanvasRenderer} from 'echarts/renderers';
+
+// EChart.vue (components/EChart.vue) нь `echarts/core`-ийн `init`-ийг ашиглана.
+// Графикт хэрэгтэй модулиудыг энд бүртгэнэ.
+use([BarChart, GridComponent, TooltipComponent, CanvasRenderer]);
 
 export default {
     name: 'dashboard',
+    components: {EChart},
     data() {
         return {
             loading: true,
@@ -58,6 +92,21 @@ export default {
                 {key: 'today', label: 'Өнөөдөр'},
                 {key: 'week', label: '7 хоног'},
                 {key: 'month', label: '30 хоног'},
+            ],
+            // Топ 10 дэлгүүр — төлбөр орсон захиалгын нийлбэрээр
+            topColumns: [
+                {title: '№', key: 'rank', width: 60, render: (h, p) => h('span', p.index + 1)},
+                {title: 'Дэлгүүр', key: 'name', minWidth: 160},
+                {title: 'Захиалга', key: 'orders_count', width: 110, align: 'right'},
+                {title: 'Борлуулалт', key: 'sales', width: 150, align: 'right', render: (h, p) => h('b', money(p.row.sales))},
+                {title: 'Төлбөр орсон', key: 'paid_orders', width: 130, align: 'right'},
+            ],
+            // Төлбөр орсон дэлгүүрүүд
+            paidColumns: [
+                {title: 'Дэлгүүр', key: 'name', minWidth: 160},
+                {title: 'Төлбөр орсон захиалга', key: 'paid_orders', width: 170, align: 'right'},
+                {title: 'Дүн', key: 'sales', width: 150, align: 'right', render: (h, p) => h('b', money(p.row.sales))},
+                {title: 'Сүүлд төлсөн огноо', key: 'last_paid_at', width: 170},
             ],
             reportColumns: [
                 {title: 'Дэлгүүр', key: 'name', minWidth: 160, fixed: 'left'},
@@ -83,6 +132,61 @@ export default {
         };
     },
     computed: {
+        // Сүүлийн 6 сарын борлуулалт (серверээс: d.monthly)
+        monthly() {
+            return this.d.monthly || [];
+        },
+        // Энэ сар, өмнөх сар, зөрүү, хувь
+        monthCompare() {
+            const rows = this.monthly;
+            const cur = rows[rows.length - 1] || {sales: 0};
+            const prev = rows[rows.length - 2] || {sales: 0};
+            const diff = Number(cur.sales || 0) - Number(prev.sales || 0);
+            const pct = Number(prev.sales) ? Math.round(diff / prev.sales * 100) : null;
+            return [
+                {label: 'Энэ сар', value: money(cur.sales), cls: ''},
+                {label: 'Өмнөх сар', value: money(prev.sales), cls: ''},
+                {
+                    label: 'Зөрүү',
+                    value: (diff > 0 ? '+' : diff < 0 ? '−' : '') + money(Math.abs(diff)),
+                    cls: diff > 0 ? 'up' : diff < 0 ? 'down' : '',
+                },
+                {
+                    label: 'Өөрчлөлт',
+                    value: pct === null ? '—' : (pct > 0 ? '+' : pct < 0 ? '−' : '') + Math.abs(pct) + '%',
+                    cls: pct === null ? '' : pct > 0 ? 'up' : pct < 0 ? 'down' : '',
+                },
+            ];
+        },
+        chartOption() {
+            const rows = this.monthly;
+            const last = rows.length - 1;
+            return {
+                grid: {left: 8, right: 16, top: 36, bottom: 8, containLabel: true},
+                tooltip: {
+                    trigger: 'axis',
+                    formatter: (p) => `${p[0].axisValue}<br/>Борлуулалт: ${money(p[0].value)}`,
+                },
+                xAxis: {type: 'category', data: rows.map((r) => r.label), axisTick: {show: false}},
+                yAxis: {
+                    type: 'value',
+                    axisLabel: {formatter: (v) => (v >= 1000 ? Math.round(v / 1000) + 'мян' : v)},
+                },
+                series: [{
+                    type: 'bar',
+                    barMaxWidth: 48,
+                    data: rows.map((r, i) => ({
+                        value: r.sales,
+                        itemStyle: {color: i === last ? '#ff5a00' : '#c9ced6', borderRadius: [6, 6, 0, 0]},
+                    })),
+                    label: {
+                        show: true,
+                        position: 'top',
+                        formatter: (p) => (p.value ? money(p.value) : ''),
+                    },
+                }],
+            };
+        },
         reportRows() {
             const q = this.search.trim().toLowerCase();
             return this.report.filter((r) => !q || (r.name || '').toLowerCase().indexOf(q) >= 0);
@@ -100,6 +204,15 @@ export default {
         },
         cards() {
             const d = this.d;
+            // Дэлгүүр / засварын газар: зөвхөн өөрийн тоо, дүн
+            if (d.is_shop) {
+                return [
+                    {label: 'Идэвхтэй захиалга', value: d.active_orders || 0, color: '#ff5a00'},
+                    {label: 'Идэвхтэй захиалгын дүн', value: money(d.active_amount), color: '#141414'},
+                    {label: 'Хүргэгдсэн захиалга', value: d.delivered_orders || 0, color: '#2d8cf0'},
+                    {label: 'Борлуулалт', value: money(d.sales), color: '#19be6b'},
+                ];
+            }
             return [
                 {label: 'Идэвхтэй захиалга', value: d.active_orders || 0, color: '#ff5a00'},
                 {label: 'Идэвхтэй захиалгын дүн', value: money(d.active_amount), color: '#141414'},

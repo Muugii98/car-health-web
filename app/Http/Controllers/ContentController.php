@@ -29,4 +29,27 @@ class ContentController extends Controller
             })->values(),
         ]]);
     }
+
+    /// GET /api/content/legal?type=2|3
+    /// type=2 үйлчилгээний нөхцөл, type=3 нууцлалын бодлого.
+    /// Хариу: {status, data:{title, body}} — body HTML текст, апп дотоод хуудсанд харуулна.
+    function legal()
+    {
+        $type = (int) request('type');
+
+        $row = DB::table('contents')
+            ->where('type', $type)
+            ->where('status', 1)->whereNull('deleted_at')
+            ->orderBy('sort')->orderBy('id')
+            ->first();
+
+        if (!$row) {
+            return response()->json(['status' => false, 'msg' => 'Агуулга олдсонгүй']);
+        }
+
+        return response()->json(['status' => true, 'data' => [
+            'title' => $row->title,
+            'body' => $row->body,
+        ]]);
+    }
 }

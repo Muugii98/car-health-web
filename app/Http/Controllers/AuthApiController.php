@@ -22,26 +22,36 @@ class AuthApiController extends Controller
     /// Апп-аар өөрөө бүртгүүлж, нэвтэрч болох эрхүүд (admin нь зөвхөн веб).
     const APP_ROLES = [self::ROLE_USER, self::ROLE_SHOP, self::ROLE_REPAIR];
 
+    /// Апп-аар өөрөө бүртгүүлж болох эрхүүд. Дэлгүүр, засварын газрыг одоогоор зөвхөн
+    /// админ панелаас бүртгэнэ (банкны данс аюулгүй байдлын улмаас). Нэвтрэх нь APP_ROLES хэвээр.
+    const SIGNUP_ROLES = [self::ROLE_USER];
+
     /// Дэлгүүр, засварын газар — `shops` хүснэгтэд бүртгэлтэй бизнесийн эрхүүд.
     const BUSINESS_ROLES = [self::ROLE_SHOP, self::ROLE_REPAIR];
 
     /// GET /api/auth/role   бүртгүүлэхэд сонгох эрхүүд (roles хүснэгтээс). fat-ийн /api/auth/role-тэй адил.
     function roles()
     {
-        $roles = DB::table('roles')->whereIn('id', self::APP_ROLES)->whereNull('deleted_at')
+        $roles = DB::table('roles')->whereIn('id', self::SIGNUP_ROLES)->whereNull('deleted_at')
             ->orderBy('id')->select('id', 'name', 'display_name', 'description')->get();
         return response()->json(['status' => true, 'data' => $roles]);
     }
 
     /// POST /api/auth/register
-    /// phone, password, name, role(role id: 2|3|5), [shop_name — дэлгүүр/засварын газрын нэр]
+    /// phone, password, name, role(одоогоор зөвхөн 2; 3|5 → "админ бүртгэнэ"), [shop_name — бизнесийн нэр]
     /// (хуучин апп: role 0 → 2, role 1 → 3). Хаягийг профайл дотор (/api/profile/update) оруулна.
     function register()
     {
         $role = (int) request('role');
         if ($role === 0) $role = self::ROLE_USER;       // хуучин апп
         elseif ($role === 1) $role = self::ROLE_SHOP;   // хуучин апп
-        if (!in_array($role, self::APP_ROLES, true)) {
+        if (in_array($role, self::BUSINESS_ROLES, true) && !in_array($role, self::SIGNUP_ROLES, true)) {
+            return response()->json([
+                'status' => false,
+                'msg' => 'Дэлгүүр, засварын газрыг админ бүртгэнэ. Бидэнтэй холбогдоно уу.',
+            ]);
+        }
+        if (!in_array($role, self::SIGNUP_ROLES, true)) {
             return response()->json(['status' => false, 'msg' => 'Бүртгүүлэх эрхээ сонгоно уу']);
         }
         $isBusiness = in_array($role, self::BUSINESS_ROLES, true);
@@ -161,7 +171,9 @@ class AuthApiController extends Controller
                     ['id', 'name', 'address', 'logo', 'description', 'status'],
                     // `lat`, `lng` багана migration ажиллахаас өмнө байхгүй байж болно
                     Schema::hasColumn('shops', 'lat') ? ['lat', 'lng'] : [],
-                    Schema::hasColumn('shops', 'contact_phone') ? ['contact_phone'] : []
+                    Schema::hasColumn('shops', 'contact_phone') ? ['contact_phone'] : [],
+                    // Хэрэглэгч төлбөр шилжүүлэх данс (зөвхөн админ засна / дансны хүсэлтийг батална)
+                    Schema::hasColumn('shops', 'bank_account') ? ['bank_name', 'bank_account', 'bank_account_name'] : []
                 ))->first()
             : null;
         if ($u->shop && property_exists($u->shop, 'lat')) {

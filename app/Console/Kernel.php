@@ -25,6 +25,8 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
         // $schedule->command('inspire')->hourly();
+        // Шилжүүлгийн төлбөр: 24 цагт сануулга, 48 цагт disputed (App\Console\Commands\OrderPaymentReminders).
+        $schedule->command('orders:payment-reminders')->hourly()->withoutOverlapping();
     }
 
     /**

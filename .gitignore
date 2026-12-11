@@ -1,0 +1,42 @@
+# Dependencies — install-ээр болно
+/vendor/
+/node_modules/
+composer.lock
+yarn.lock
+package-lock.json
+
+# Орчны тохиргоо болон нууц түлхүүрүүд
+.env
+.env.*
+!.env.example
+storage/app/firebase/
+
+# Laravel runtime
+/bootstrap/cache/*.php
+/storage/app/public/*
+/storage/framework/cache/data/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/storage/logs/*.log
+*.log
+
+# Build гаралт — эх сурвалжаас build хийнэ
+/public/assets/admin/css/
+/public/assets/admin/js/
+/public/assets/lambda/css/
+/public/assets/lambda/js/
+/public/mix-manifest.json
+/public/hot
+/public/storage
+*.map
+
+# IDE болон OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Түр зуурын болон шалгалтын файлууд
+/screenshots/
+/*.md.tmp

@@ -2,13 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\OrderFlow;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 
 /// Дэлгүүрийн тал: ирсэн хүсэлтүүд ба үнийн санал илгээх: /api/shop/*
-/// Зөвхөн дэлгүүрийн эрхтэй (role 3) хэрэглэгч ашиглана.
+/// Дэлгүүр (role 3) ба засварын газар (role 5) хоёулаа ашиглана. Аль ч төрлийн
+/// бизнес бүх нээлттэй хүсэлтийг харж, санал өгч болно.
 class ShopRequestController extends Controller
 {
     /// GET /api/shop/requests?tab=new|sent
@@ -38,8 +40,8 @@ class ShopRequestController extends Controller
                 'f.id as offer_id', 'f.price as offer_price', 'f.status as offer_status'
             )->orderByDesc('r.id')->limit(100);
 
-        $this->applyKind($query, $user, 'r.title');
-
+        // Бүртгэлтэй бүх бизнес (дэлгүүр + засварын газар) бүх нээлттэй хүсэлтийг
+        // харна: хүсэлт үүсэхэд бүгдэд мэдэгдэл очдог тул төрлөөр шүүхгүй.
         if ($sent) {
             $query->whereNotNull('f.id');
         } else {
@@ -106,15 +108,19 @@ class ShopRequestController extends Controller
         if (!$req || $req->status !== 'open') {
             return response()->json(['status' => false, 'msg' => 'Энэ хүсэлт хаагдсан эсвэл олдсонгүй']);
         }
-        $isRepairRequest = strpos($req->title, self::REPAIR_PREFIX) === 0;
-        if ($isRepairRequest !== ((int) $user->role === AuthApiController::ROLE_REPAIR)) {
-            return response()->json(['status' => false, 'msg' => 'Энэ төрлийн хүсэлтэд санал өгөх боломжгүй']);
-        }
         if ((int) $req->user_id === (int) $user->id) {
             return response()->json(['status' => false, 'msg' => 'Өөрийн хүсэлтэд санал өгөх боломжгүй']);
         }
         if (DB::table('offers')->where('request_id', $req->id)->where('shop_id', $shop->id)->whereNull('deleted_at')->exists()) {
             return response()->json(['status' => false, 'msg' => 'Та энэ хүсэлтэд санал илгээсэн байна']);
+        }
+        // Хэрэглэгч төлбөрөө дэлгүүрийн данс руу шууд шилжүүлдэг тул дансгүй бол санал өгөхгүй.
+        if (!OrderFlow::hasBank($shop)) {
+            return response()->json([
+                'status' => false,
+                'code' => 'bank_required',
+                'msg' => 'Таны банкны данс бүртгэгдээгүй байна. Дэлгүүрийн мэдээлэл хэсгээс данс бүртгүүлэх хүсэлт илгээнэ үү',
+            ]);
         }
 
         DB::transaction(function () use ($req, $shop) {
@@ -141,7 +147,7 @@ class ShopRequestController extends Controller
                 'user_id' => $req->user_id,
                 'type' => 'offer',
                 'title' => 'Шинэ санал ирлээ',
-                'body' => '"' . $req->title . '" хүсэлтэд ' . $shop->name . ' санал ирүүллээ.',
+                'body' => '"' . $req->title . '" хүсэлтэд шинэ үнийн санал ирлээ.',
                 'ref_type' => 'request',
                 'ref_id' => $req->id,
             ]);
@@ -168,7 +174,6 @@ class ShopRequestController extends Controller
 
         $requests = DB::table('part_requests')->whereNull('deleted_at')
             ->where('created_at', '>=', $start)->where('user_id', '!=', $user->id);
-        $this->applyKind($requests, $user, 'title');
 
         $orders = DB::table('orders')->whereNull('deleted_at')
             ->where('shop_id', $shop->id)->where('created_at', '>=', $start)->where('status', '!=', 'cancelled');
@@ -190,7 +195,7 @@ class ShopRequestController extends Controller
     }
 
     /// GET /api/shop/orders   миний дэлгүүрт ирсэн захиалгууд (шинэ нь эхэндээ)
-    /// Хариу: {status, data:[{id,no,status,payment_status,amount,title,car,customer,phone,delivery,address,created_at}]}
+    /// Хариу: {status, data:[{id,no,status,payment_status,reference_code,receipt_url,paid_at,amount,title,car,customer,phone,delivery,address,created_at}]}
     function orders()
     {
         [$user, $shop, $error] = $this->shop();
@@ -198,8 +203,38 @@ class ShopRequestController extends Controller
         return $this->ordersResponse($shop->id);
     }
 
+    /// POST /api/shop/order/confirm-paid   id   — дэлгүүр төлбөрөө хүлээн авснаа баталгаажуулна.
+    /// paid_by_user (эсвэл disputed) → confirmed_paid. Хэрэглэгчид мэдэгдэл очно.
+    function confirmPaid()
+    {
+        [$user, $shop, $error] = $this->shop();
+        if ($error) return $error;
+
+        $order = DB::table('orders')->where('id', request('id'))->where('shop_id', $shop->id)
+            ->whereNull('deleted_at')->first();
+        if (!$order) {
+            return response()->json(['status' => false, 'msg' => 'Захиалга олдсонгүй']);
+        }
+        if (!OrderFlow::can('shop', $order->status, OrderFlow::CONFIRMED_PAID)) {
+            return response()->json(['status' => false, 'msg' => 'Энэ төлөвт шилжүүлэх боломжгүй']);
+        }
+
+        $ok = DB::transaction(function () use ($user, $order) {
+            if (!OrderFlow::change($order, OrderFlow::CONFIRMED_PAID, $user->id)) return false;
+            OrderFlow::notify($order->user_id, 'Төлбөр баталгаажлаа',
+                'Дэлгүүр ' . OrderFlow::no($order->id) . ' захиалгын төлбөрийг хүлээн авлаа. Бараагаа авсны дараа баталгаажуулна уу.',
+                $order->id, 'payment');
+            return true;
+        });
+        if (!$ok) {
+            return response()->json(['status' => false, 'msg' => 'Захиалгын төлөв өөрчлөгдсөн байна. Дахин оролдоно уу']);
+        }
+        return $this->ordersResponse($shop->id, 'Төлбөр хүлээн авснаа баталгаажууллаа');
+    }
+
     /// POST /api/shop/order/status   id, status(shipped|delivered)
-    /// paid → shipped → delivered. Дараалал алгасахыг зөвшөөрөхгүй.
+    /// Шинэ урсгал: confirmed_paid → shipped (зөвхөн хүргэлттэй захиалга).
+    /// Хуучин урсгал: paid → shipped → delivered. Дараалал алгасахыг зөвшөөрөхгүй.
     function orderStatus()
     {
         [$user, $shop, $error] = $this->shop();
@@ -210,23 +245,49 @@ class ShopRequestController extends Controller
         if (!$order) {
             return response()->json(['status' => false, 'msg' => 'Захиалга олдсонгүй']);
         }
-        $next = ['paid' => 'shipped', 'shipped' => 'delivered'];
         $to = request('status');
+
+        // Шинэ урсгал: төлбөр баталгаажсан захиалгыг хүргэлтэнд гаргана.
+        if ($order->status === OrderFlow::CONFIRMED_PAID) {
+            if ($to !== OrderFlow::SHIPPED || !OrderFlow::can('shop', $order->status, $to)) {
+                return response()->json(['status' => false, 'msg' => 'Энэ төлөвт шилжүүлэх боломжгүй']);
+            }
+            if (empty($order->address_id)) {
+                return response()->json(['status' => false, 'msg' => 'Очиж авах захиалгыг хүргэлтэнд гаргах боломжгүй']);
+            }
+
+            $ok = DB::transaction(function () use ($user, $order) {
+                if (!OrderFlow::change($order, OrderFlow::SHIPPED, $user->id)) return false;
+                OrderFlow::notify(
+                    $order->user_id,
+                    'Бараа хүргэлтэнд гарлаа',
+                    'Таны ' . OrderFlow::no($order->id) . ' захиалга хүргэлтэнд гарлаа. '
+                        . 'Хүлээн авсны дараа "Бараагаа авлаа" дарж баталгаажуулна уу.',
+                    $order->id
+                );
+                return true;
+            });
+            if (!$ok) {
+                return response()->json(['status' => false, 'msg' => 'Захиалгын төлөв өөрчлөгдсөн байна. Дахин оролдоно уу']);
+            }
+            return $this->ordersResponse($shop->id, 'Хүргэлтэнд гарлаа');
+        }
+
+        // Хуучин урсгал: paid → shipped → delivered.
+        $next = ['paid' => 'shipped', 'shipped' => 'delivered'];
         if (($next[$order->status] ?? null) !== $to) {
             return response()->json(['status' => false, 'msg' => 'Энэ төлөвт шилжүүлэх боломжгүй']);
         }
 
-        DB::transaction(function () use ($order, $to) {
+        DB::transaction(function () use ($user, $order, $to) {
             DB::table('orders')->where('id', $order->id)->update(['status' => $to]);
-            $title = $to === 'shipped' ? 'Захиалга хүргэлтэнд гарлаа' : 'Захиалга хүргэгдлээ';
-            DB::table('notifications')->insert([
-                'user_id' => $order->user_id,
-                'type' => 'order',
-                'title' => $title,
-                'body' => 'Таны #' . str_pad($order->id, 5, '0', STR_PAD_LEFT) . ' дугаартай захиалгын төлөв шинэчлэгдлээ.',
-                'ref_type' => 'order',
-                'ref_id' => $order->id,
-            ]);
+            OrderFlow::log($order->id, $order->status, $to, $user->id);
+            $shipped = $to === 'shipped';
+            $title = $shipped ? 'Бараа хүргэлтэнд гарлаа' : 'Бараа хүргэгдлээ';
+            $body = $shipped
+                ? 'Таны ' . OrderFlow::no($order->id) . ' захиалга хүргэлтэнд гарлаа. Хүлээн авсны дараа баталгаажуулна уу.'
+                : 'Таны ' . OrderFlow::no($order->id) . ' захиалга хүргэгдлээ.';
+            OrderFlow::notify($order->user_id, $title, $body, $order->id);
         });
         return $this->ordersResponse($shop->id, 'Төлөв шинэчлэгдлээ');
     }
@@ -243,6 +304,7 @@ class ShopRequestController extends Controller
             ->orderByDesc('o.id')->limit(100)
             ->select(
                 'o.id', 'o.status', 'o.payment_status', 'o.amount', 'o.address_id', 'o.created_at',
+                'o.reference_code', 'o.receipt_url', 'o.paid_at',
                 'u.first_name as customer', 'u.phone', 'r.title', 'c.name as car', 'a.detail as address'
             )->get();
 
@@ -252,6 +314,9 @@ class ShopRequestController extends Controller
                 'no' => '#' . str_pad($o->id, 5, '0', STR_PAD_LEFT),
                 'status' => $o->status,
                 'payment_status' => $o->payment_status,
+                'reference_code' => $o->reference_code,
+                'receipt_url' => $o->receipt_url,
+                'paid_at' => $o->paid_at ? Carbon::parse($o->paid_at)->toIso8601String() : null,
                 'amount' => (int) $o->amount,
                 'title' => $o->title,
                 'car' => $o->car,
@@ -264,17 +329,6 @@ class ShopRequestController extends Controller
         })->values();
 
         return response()->json(['status' => true, 'msg' => $msg, 'data' => $data]);
-    }
-
-    /// Засварын хүсэлт: гарчиг нь "Засвар:"-аар эхэлнэ (апп: Авто засвар таб).
-    const REPAIR_PREFIX = 'Засвар:';
-
-    /// Засварын газар зөвхөн засварын хүсэлтийг, дэлгүүр зөвхөн сэлбэгийн хүсэлтийг харна.
-    private function applyKind($query, $user, $column)
-    {
-        return (int) $user->role === AuthApiController::ROLE_REPAIR
-            ? $query->where($column, 'like', self::REPAIR_PREFIX . '%')
-            : $query->where($column, 'not like', self::REPAIR_PREFIX . '%');
     }
 
     /// [user, shop, error response] — дэлгүүрийн эрхтэй, дэлгүүр нь бүртгэлтэй эсэхийг шалгана.

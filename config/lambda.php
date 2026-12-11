@@ -22,6 +22,19 @@ return [
             'role_id' => 1,
             'url' => '/lambda/puzzle',
         ],
+        // Дэлгүүр (3) ба засварын газар (5) — админ самбарт нэвтэрнэ.
+        // Lambda-ийн login (agent-laravel `AuthController@checkRole`) нь энд бичлэг байхгүй бол
+        // `roles.permissions->default_menu`-ийг уншдаг. Дэлгүүрийн эрхэд тэр бичлэг байхгүй тул
+        // нууц үг зөв байсан ч 401 Unauthorized буцаж, хөтөч «нууц үг буруу» гэж харуулдаг.
+        // `/admin` руу оруулбал Vue router нь `#/dashboard` руу шилжүүлнэ (router.js guard).
+        [
+            'role_id' => 3,
+            'url' => '/admin',
+        ],
+        [
+            'role_id' => 5,
+            'url' => '/admin',
+        ],
     ],
     'user_data_fields' => [
         'id',

@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 
 /// Хэрэглэгчийн сэлбэгийн хүсэлт (`part_requests`, `request_photos`): /api/request/*
@@ -47,7 +46,7 @@ class RequestController extends Controller
             return response()->json(['status' => false, 'msg' => 'Машин олдсонгүй']);
         }
 
-        DB::transaction(function () use ($user, $carId) {
+        $requestId = DB::transaction(function () use ($user, $carId) {
             $id = DB::table('part_requests')->insertGetId([
                 'user_id' => $user->id,
                 'car_id' => $carId ?: null,
@@ -62,14 +61,69 @@ class RequestController extends Controller
                     'path' => $this->relativePath($url),
                 ]);
             }
+            return $id;
         });
 
-        return $this->respond($user->id, 'Хүсэлт амжилттай илгээгдлээ');
+        // Шинэ хүсэлтийг бүртгэлтэй бүх бизнест (дэлгүүр, засварын газар) мэдэгдэнэ.
+        // Мэдэгдэл үүсгэхэд алдаа гарсан ч хүсэлт үүссэн хэвээр үлдэнэ.
+        try {
+            $this->notifyBusinesses($user->id, $requestId, trim(request('title')), $carId);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return $this->respond($user->id, 'Хүсэлт бүртгэлтэй бүх дэлгүүрт илгээгдлээ');
     }
 
-    /// GET /api/request/offers?request_id=ID   тухайн хүсэлтэд ирсэн үнийн саналууд + саналыг илгээсэн дэлгүүрийн мэдээлэл
+    /// Хүсэлт үүсэхэд `shops` хүснэгтэд бүртгэлтэй бүх бизнесийн хэрэглэгчид мэдэгдэл
+    /// үүсгэнэ. Хүсэлт илгээгчийг оролцуулахгүй; ref_type=request тул дарахад дэлгүүрийн
+    /// самбарын "Ирсэн" таб руу шилжинэ.
+    private function notifyBusinesses(int $userId, int $requestId, string $title, $carId)
+    {
+        $recipients = DB::table('users as u')
+            ->join('shops as s', function ($join) {
+                $join->on('s.user_id', '=', 'u.id')->whereNull('s.deleted_at');
+            })
+            ->whereNull('u.deleted_at')
+            ->whereIn('u.role', AuthApiController::BUSINESS_ROLES)
+            ->where('u.id', '!=', $userId)
+            ->distinct()
+            ->pluck('u.id');
+        if ($recipients->isEmpty()) {
+            return;
+        }
+
+        $car = $carId
+            ? DB::table('cars')->where('id', $carId)->select('name', 'year')->first()
+            : null;
+        $carLabel = trim(implode(' ', array_filter([$car->name ?? null, $car->year ?? null])));
+        $body = '"' . $title . '"' . ($carLabel !== '' ? ' · ' . $carLabel : '');
+
+        $now = now();
+        $rows = $recipients->map(fn ($id) => [
+            'user_id' => $id,
+            'type' => 'request',
+            'title' => 'Шинэ хүсэлт',
+            'body' => $body,
+            'ref_type' => 'request',
+            'ref_id' => $requestId,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ])->all();
+
+        // Олон дэлгүүртэй үед нэг INSERT хэт том болохгүйн тулд хэсэглэнэ.
+        foreach (array_chunk($rows, 500) as $chunk) {
+            DB::table('notifications')->insert($chunk);
+        }
+    }
+
+    /// GET /api/request/offers?request_id=ID   тухайн хүсэлтэд ирсэн үнийн саналууд
+    /// Хэрэглэгч санал сонгож баталгаажуулахаас өмнө дэлгүүрийн нэр, logo, утас, хаяг, байршлыг
+    /// илгээхгүй: "Дэлгүүр A", рейтинг, борлуулалтын тоо л харагдана. Холбоо барих болон дансны
+    /// мэдээлэл захиалга үүссэний дараа /api/order/detail-ээр ирнэ.
     /// Хариу: {status, data:{request:{id,title,car,status}, offers:[{id,price,condition,warranty,note,status,
-    ///         shop:{id,name,logo,district,address,phone,lat,lng,rating,rating_count}, created_at}]}}
+    ///         images, order_id, shop:{name,rating,rating_count,sales_count}, created_at}]}}
+    ///   shop.name — "Дэлгүүр A" (санал ирсэн дарааллаар), order_id — энэ саналаар үүссэн захиалга (байхгүй бол null)
     function offers()
     {
         $user = auth()->user();
@@ -83,52 +137,57 @@ class RequestController extends Controller
             return response()->json(['status' => false, 'msg' => 'Хүсэлт олдсонгүй']);
         }
 
-        $offers = DB::table('offers as f')
+        $rows = DB::table('offers as f')
             ->join('shops as s', 's.id', '=', 'f.shop_id')
-            ->leftJoin('users as su', 'su.id', '=', 's.user_id')
+            ->leftJoin('orders as o', function ($join) use ($user) {
+                $join->on('o.offer_id', '=', 'f.id')->where('o.user_id', $user->id)->whereNull('o.deleted_at');
+            })
             ->where('f.request_id', $request->id)->whereNull('f.deleted_at')
             ->whereIn('f.status', ['sent', 'accepted'])
-            ->orderBy('f.price')
-            ->select(array_merge([
-                'f.id', 'f.price', 'f.condition', 'f.warranty', 'f.note', 'f.status', 'f.created_at',
-                's.id as shop_id', 's.name as shop_name', 's.logo as shop_logo', 's.district', 's.address',
-                's.rating', 's.rating_count', 'su.phone as shop_phone',
-            ],
-                Schema::hasColumn('offers', 'images') ? ['f.images'] : [],
-                // `shops.lat`, `shops.lng` багана migration ажиллахаас өмнө байхгүй байж болно
-                Schema::hasColumn('shops', 'lat') ? ['s.lat as shop_lat', 's.lng as shop_lng'] : [],
-                Schema::hasColumn('shops', 'contact_phone') ? ['s.contact_phone as shop_contact_phone'] : []
-            ))->get()
-            ->map(function ($o) {
-                return [
-                    'id' => $o->id,
-                    'price' => (int) $o->price,
-                    'condition' => $o->condition,
-                    'warranty' => $o->warranty,
-                    'note' => $o->note,
-                    'status' => $o->status,
-                    'images' => !empty($o->images) ? (json_decode($o->images, true) ?: []) : [],
-                    'shop' => [
-                        'id' => $o->shop_id,
-                        'name' => $o->shop_name,
-                        'logo' => $o->shop_logo,
-                        'district' => $o->district,
-                        'address' => $o->address,
-                        'rating' => (float) $o->rating,
-                        'rating_count' => (int) $o->rating_count,
-                        // Дэлгүүрийн холбоо барих утас, байхгүй бол нэвтрэх утас
-                        'phone' => !empty($o->shop_contact_phone) ? $o->shop_contact_phone : $o->shop_phone,
-                        'lat' => isset($o->shop_lat) ? (float) $o->shop_lat : null,
-                        'lng' => isset($o->shop_lng) ? (float) $o->shop_lng : null,
-                    ],
-                    'created_at' => Carbon::parse($o->created_at)->toIso8601String(),
-                ];
-            })->values();
+            ->orderBy('f.id')
+            ->select(
+                'f.id', 'f.price', 'f.condition', 'f.warranty', 'f.note', 'f.status', 'f.created_at', 'f.images',
+                'f.shop_id', 's.rating', 's.rating_count', 'o.id as order_id',
+                // Борлуулалтын тоо: дууссан захиалга (шинэ completed, хуучин delivered)
+                DB::raw("(select count(*) from orders so where so.shop_id = s.id and so.deleted_at is null
+                    and so.status in ('completed','delivered')) as sales_count")
+            )->get();
+
+        // "Дэлгүүр A, B, …" — санал ирсэн дарааллаар (үнээр эрэмбэлэхэд үсэг солигдохгүй).
+        $offers = $rows->values()->map(function ($o, $i) {
+            return [
+                'id' => $o->id,
+                'price' => (int) $o->price,
+                'condition' => $o->condition,
+                'warranty' => $o->warranty,
+                'note' => $o->note,
+                'status' => $o->status,
+                'images' => !empty($o->images) ? (json_decode($o->images, true) ?: []) : [],
+                'order_id' => $o->order_id,
+                'shop' => [
+                    'name' => 'Дэлгүүр ' . $this->alias($i),
+                    'rating' => (float) $o->rating,
+                    'rating_count' => (int) $o->rating_count,
+                    'sales_count' => (int) $o->sales_count,
+                ],
+                'created_at' => Carbon::parse($o->created_at)->toIso8601String(),
+            ];
+        })->sortBy('price')->values();
 
         return response()->json(['status' => true, 'data' => [
             'request' => ['id' => $request->id, 'title' => $request->title, 'car' => $request->car, 'status' => $request->status],
             'offers' => $offers,
         ]]);
+    }
+
+    /// 0 → A, 25 → Z, 26 → AA …
+    private function alias(int $i): string
+    {
+        $s = '';
+        for ($i++; $i > 0; $i = intdiv($i - 1, 26)) {
+            $s = chr(65 + ($i - 1) % 26) . $s;
+        }
+        return $s;
     }
 
     private function respond($userId, $msg = null)

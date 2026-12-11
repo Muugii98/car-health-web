@@ -12,6 +12,8 @@ import Dashboard from "./pages/dashboard/views/index.vue";
 import Orders from "./pages/orders/views/index.vue";
 import Requests from "./pages/orders/views/requests.vue";
 import Shops from "./pages/shops/views/index.vue";
+import BankRequests from "./pages/bank-requests/views/index.vue";
+import Users from "./pages/users/views/index.vue";
 
 // SPA хуудас нэмэх: pages/<name>/views/index.vue үүсгээд энд бүртгэнэ.
 let routes = [
@@ -23,6 +25,8 @@ let routes = [
     {path: "/orders/delivered", component: Orders, props: {group: "delivered"}},
     {path: "/orders/closed", component: Orders, props: {group: "closed"}},
     {path: "/shops", component: Shops},
+    {path: "/bank-requests", component: BankRequests},
+    {path: "/users", component: Users},
 ];
 
 const router = new Router({
@@ -30,6 +34,15 @@ const router = new Router({
     routes,
     history: true,
     linkActiveClass: "active",
+});
+
+// Дэлгүүр / засварын газар (window.init.isShop) зөвхөн өөрийн хянах самбар харна
+router.beforeEach((to, from, next) => {
+    const isShop = window.init && window.init.isShop;
+    if (isShop && to.path !== "/dashboard") {
+        return next("/dashboard");
+    }
+    next();
 });
 
 export default router;

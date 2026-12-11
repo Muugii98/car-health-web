@@ -95,8 +95,9 @@ export default {
                     : localStorage.getItem("lang"),
             logoutModal: false,
             menu: window.init.menu,
-            permissions: window.init.permissions.permissions,
-            extra: window.init.permissions.extra,
+            isShop: !!window.init.isShop,
+            permissions: (window.init.permissions && window.init.permissions.permissions) || {},
+            extra: (window.init.permissions && window.init.permissions.extra) || {},
             sidebarCollapsed: localStorage.getItem('sidebarCollapsed') === '1',
         };
     },

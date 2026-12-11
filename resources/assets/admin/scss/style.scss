@@ -25,6 +25,13 @@ body {
     width: auto;
     min-width: 0;
     max-width: 100%;
+
+    // lambda-ийн paper.css нь `body, html { overflow: hidden }` байдаг тул урт хуудас
+    // (dashboard гэх мэт) гүйлгэх боломжгүй, доод хэсэг харагдахгүй болдог.
+    // Тиймээс гүйлгэлтийг `main`-д өгнө: sidebar байрандаа, агуулга доош гүйнэ.
+    height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
   }
 }
 
@@ -190,38 +197,115 @@ body {
 }
 
 // Sidebar-ийн sub menu (components/MenuNav.vue)
+// Захиалга: доошоо задална. Бусад дэд цэстэй зүйл: хажууд нээгдэнэ.
 .ch-nav {
-  .ch-nav-parent {
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-    .ch-nav-arrow {
-      margin-left: auto;
-      font-size: 10px;
-      transition: transform .2s;
+  // Дэд цэстэй зүйлийн icon-ийг багасгана (энгийн зүйлийн icon-ийг хэвээр үлдээнэ).
+  .has-children {
+    > a.ch-nav-parent > i:first-child {
+      font-size: 18px !important;
+      min-width: 20px !important;
+      margin-right: 12px !important;
     }
   }
-  .has-children.open > .ch-nav-parent .ch-nav-arrow {
-    transform: rotate(180deg);
-  }
-  .ch-subnav {
-    list-style: none;
-    margin: 0;
-    padding: 2px 0 6px;
-    li a {
+  // Доошоо задалдаг дэд цэс (Захиалга)
+  .has-children.accordion-parent {
+    > .ch-subnav {
+      position: static !important;
       display: block;
-      padding: 8px 12px 8px 52px;
-      font-size: 13px;
-      opacity: .75;
-      &.active, &:hover {
-        opacity: 1;
+      min-width: 0 !important;
+      max-width: none !important;
+      margin: 2px 0 6px !important;
+      padding: 0 !important;
+      background: transparent !important;
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      li a {
+        padding: 8px 12px 8px 36px !important;
+        color: #dcdde3;
+        opacity: .75;
+        &.router-link-active,
+        &.active,
+        &:hover {
+          opacity: 1;
+          background: rgba(255, 255, 255, .05) !important;
+          color: #fff;
+        }
+      }
+    }
+    // Сум: жижиг (9px)
+    > .ch-nav-parent .ch-nav-arrow {
+      font-size: 9px !important;
+      margin-left: auto !important;
+      margin-right: 0 !important;
+      transition: transform .2s;
+    }
+    &.open > .ch-nav-parent .ch-nav-arrow {
+      transform: rotate(180deg);
+    }
+  }
+  // Хажууд нээгддэг дэд цэс (flyout)
+  .has-children.flyout-parent {
+    position: relative;
+    > .ch-subnav {
+      display: none;
+      position: absolute;
+      top: 0;
+      // sidebar нь 12px padding-тэй, хажуугийн дэд цэсийг гадагш нь гаргана
+      left: calc(100% + 12px);
+      z-index: 1000;
+      min-width: 200px;
+      max-width: 260px;
+      margin: 0;
+      padding: 6px;
+      list-style: none;
+      background: #1e1f27;
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, .45);
+      li a {
+        display: block;
+        padding: 9px 12px;
+        border-radius: 6px;
+        font-size: 13px;
+        color: #dcdde3;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        &.router-link-active,
+        &.active,
+        &:hover {
+          background: rgba(255, 255, 255, .06);
+          color: #fff;
+        }
+      }
+    }
+    &:hover > .ch-subnav,
+    &.open > .ch-subnav {
+      display: block;
+    }
+    .ch-nav-parent {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      .ch-nav-arrow {
+        margin-left: auto;
+        font-size: 10px;
       }
     }
   }
 }
-.sidebar.collapsed .ch-nav .ch-subnav,
+// Хураангуй үед үгийн (label) оронд зөвхөн icon харагдана.
+// Доошоо задрах дэд цэс (Захиалга) хураангуй үед харагдахгүй; хажууд нээгддэг дэд цэс харагдана.
 .sidebar.collapsed .ch-nav .ch-nav-arrow {
   display: none !important;
+}
+.sidebar.collapsed .ch-nav .has-children.accordion-parent > .ch-subnav {
+  display: none !important;
+}
+// Хураангуй үед дэд цэстэй зүйлийн багассан icon-ийг төвд байрлуулна.
+.sidebar.collapsed .ch-nav .has-children > a.ch-nav-parent > i:first-child {
+  margin-right: 0 !important;
 }
 
 // Захиалга / хүсэлтийн дэлгэрэнгүй drawer
@@ -391,6 +475,40 @@ body {
   }
 }
 
+// Dashboard: сар бүрийн борлуулалтын график (өмнөх сартай харьцуулалт)
+.ch-month-card {
+  .ch-month-cmp {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 8px;
+    > div {
+      flex: 1 1 120px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #f6f7fc;
+      span {
+        display: block;
+        font-size: 12px;
+        color: #808695;
+      }
+      b {
+        font-size: 18px;
+        color: #141414;
+        &.up {
+          color: #19be6b;
+        }
+        &.down {
+          color: #ed4014;
+        }
+      }
+    }
+  }
+  .ch-month-chart {
+    height: 280px;
+  }
+}
+
 // Dashboard: дэлгүүрийн тайлан
 .ch-page .ch-report {
   margin-top: 16px;
@@ -421,5 +539,116 @@ body {
         color: #141414;
       }
     }
+  }
+}
+
+// Захиалгын дэлгэрэнгүй: толгой, явцын алхам, гүйлгээний зураг
+.ch-detail {
+  .ch-box-head {
+    .ch-head-main {
+      margin-right: auto;
+      h4 { margin: 0; }
+      .ch-head-meta {
+        color: #808695;
+        font-size: 12px;
+        margin-top: 2px;
+        b { color: #ff5a00; }
+      }
+    }
+  }
+  .ch-steps {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+    li {
+      display: flex;
+      gap: 12px;
+      position: relative;
+      padding-bottom: 16px;
+      &:last-child { padding-bottom: 0; }
+      &:not(:last-child)::before {
+        content: "";
+        position: absolute;
+        left: 13px;
+        top: 28px;
+        bottom: 0;
+        width: 2px;
+        background: #e8eaec;
+      }
+      &.done:not(:last-child)::before { background: #ff5a00; }
+    }
+    .ch-step-dot {
+      position: relative;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #c5c8ce;
+      background: #fff;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      z-index: 1;
+    }
+    li.done .ch-step-dot { background: #ff5a00; border-color: #ff5a00; }
+    li.current .ch-step-dot { border-color: #ff5a00; background: #fff; }
+    li.current:not(.done) .ch-step-dot::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ff5a00;
+    }
+    .ch-step-body {
+      display: flex;
+      flex-direction: column;
+      padding-top: 3px;
+      b { font-size: 13px; }
+      small { color: #808695; font-size: 12px; }
+    }
+    li:not(.done):not(.current) .ch-step-body b { color: #808695; font-weight: 400; }
+  }
+  .ch-now {
+    margin: 12px 0 0;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #fff6f0;
+    font-size: 12px;
+    b { color: #ff5a00; }
+  }
+  .ch-receipt {
+    display: block;
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #e8eaec;
+    img {
+      display: block;
+      width: 100%;
+      max-height: 320px;
+      object-fit: contain;
+      background: #f5f6fa;
+    }
+    .ch-receipt-zoom {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      background: rgba(20, 20, 20, .75);
+      color: #fff;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+  }
+  .ch-receipt-meta {
+    margin: 8px 0 0;
+    color: #515a6e;
+    font-size: 12px;
+    b { color: #ff5a00; }
   }
 }

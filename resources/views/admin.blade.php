@@ -8,11 +8,11 @@
 
 @push('styles')
     <link href="https://fonts.googleapis.com/css?family=Roboto+Condensed|Roboto:300,400,500,700" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/lambda/fonts/flaticons/flatIcons.css">
-    <link rel="stylesheet" href="/assets/lambda/fonts/themify/themify-icons.css">
-    <link rel="stylesheet" href="/assets/lambda/fonts/iconsax/style.css">
+    <link rel="stylesheet" href="/assets/lambda/fonts/flaticons/flatIcons.css?v=20261211">
+    <link rel="stylesheet" href="/assets/lambda/fonts/themify/themify-icons.css?v=20261211">
+    <link rel="stylesheet" href="/assets/lambda/fonts/iconsax/style.css?v=20261211">
         <link rel="stylesheet" href="/vendor/leaflet-draw/leaflet.draw.css"/>
-    <link rel="stylesheet" href="/assets/lambda/fonts/iconsax/style.css">
+    <link rel="stylesheet" href="/assets/lambda/fonts/iconsax/style.css?v=20261211">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/0.4.2/leaflet.draw.css"/>
     <link rel="stylesheet" href="{{ mix('assets/lambda/css/dataform.css') }}">
     <link rel="stylesheet" href="{{ mix('assets/lambda/css/datagrid.css') }}">
@@ -32,6 +32,8 @@
         window.title = '{{config('lambda.title')}}';
         window.init = {
             user: {!! json_encode(Auth::user()) !!},
+            // Дэлгүүр / засварын газар нэвтэрсэн эсэх (цэс, самбар шүүхэд)
+            isShop: {!! json_encode($isShop ?? false) !!},
             permissions: {!! json_encode($permissions) !!},
             cruds: {!! json_encode($cruds) !!},
             drivers: {!! json_encode($drivers ?? []) !!},

@@ -1,10 +1,10 @@
 @font-face {
   font-family: 'iconsax';
-  src:  url('./fonts/iconsax.eot');
-  src:  url('./fonts/iconsax.eot#iefix') format('embedded-opentype'),
-    url('./fonts/iconsax.ttf') format('truetype'),
-    url('./fonts/iconsax.woff') format('woff'),
-    url('./fonts/iconsax.svg#iconsax') format('svg');
+  src:  url('./fonts/iconsax.eot?v=20261211');
+  src:  url('./fonts/iconsax.eot?v=20261211#iefix') format('embedded-opentype'),
+    url('./fonts/iconsax.ttf?v=20261211') format('truetype'),
+    url('./fonts/iconsax.woff?v=20261211') format('woff'),
+    url('./fonts/iconsax.svg?v=20261211#iconsax') format('svg');
   font-weight: normal;
   font-style: normal;
   font-display: block;

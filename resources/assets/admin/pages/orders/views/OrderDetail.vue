@@ -4,9 +4,23 @@
             <Spin fix v-if="loading"></Spin>
             <div v-if="d" class="ch-detail">
                 <section class="ch-box ch-box-head">
-                    <h4>{{ d.no }}</h4>
+                    <div class="ch-head-main">
+                        <h4>{{ d.no }}</h4>
+                        <div class="ch-head-meta">Захиалсан: {{ d.created_at || '—' }}<span v-if="d.reference_code"> · Гүйлгээний утга: <b>{{ d.reference_code }}</b></span></div>
+                    </div>
                     <Tag :color="status.color">{{ status.text }}</Tag>
                     <Tag :color="d.payment_status === 'paid' ? 'green' : 'default'">{{ d.payment_status === 'paid' ? 'Төлсөн' : 'Төлөөгүй' }}</Tag>
+                </section>
+
+                <section class="ch-box">
+                    <h5>Захиалгын явц</h5>
+                    <ol class="ch-steps">
+                        <li v-for="st in steps" :key="st.key" :class="{done: st.done, current: st.key === currentStep}">
+                            <span class="ch-step-dot"><Icon v-if="st.done" type="md-checkmark" size="14"/></span>
+                            <span class="ch-step-body"><b>{{ st.label }}</b><small v-if="st.at">{{ st.at }}</small></span>
+                        </li>
+                    </ol>
+                    <p class="ch-now">Одоо: <b>{{ status.text }}</b><span v-if="hint"> — {{ hint }}</span></p>
                 </section>
 
                 <section class="ch-box ch-payout">
@@ -29,11 +43,24 @@
                             <dt>Данс эзэмшигч</dt><dd>{{ d.bank_account_name || '—' }}</dd>
                         </template>
                         <dt>Гүйлгээний утга</dt>
-                        <dd class="ch-copy-row">Захиалга {{ d.no }}
-                            <Button size="small" type="text" icon="md-copy" @click="copy('Захиалга ' + d.no, 'Гүйлгээний утга')"></Button></dd>
+                        <dd class="ch-copy-row">{{ d.reference_code || ('Захиалга ' + d.no) }}
+                            <Button v-if="d.reference_code" size="small" type="text" icon="md-copy" @click="copy(d.reference_code, 'Гүйлгээний утга')"></Button></dd>
+                        <template v-if="d.paid_at"><dt>Төлсөн цаг</dt><dd>{{ d.paid_at }}</dd></template>
+                        <template v-if="d.confirmed_at"><dt>Баталгаажсан цаг</dt><dd>{{ d.confirmed_at }}</dd></template>
+                        <template v-if="d.completed_at"><dt>Дууссан цаг</dt><dd>{{ d.completed_at }}</dd></template>
                         <dt>Холбогдох</dt><dd>{{ [d.shop_contact, d.shop_phone].filter(Boolean).join(' · ') || '—' }}</dd>
                     </dl>
                     <p v-if="!d.bank_account" class="ch-empty">Дэлгүүрийн дансны мэдээлэл оруулаагүй байна. Дээрх утсаар холбогдож дансыг лавлана уу.</p>
+                </section>
+
+                <section class="ch-box" v-if="d.receipt_url || needsReceiptHint">
+                    <h5>Гүйлгээний зураг</h5>
+                    <a v-if="d.receipt_url" class="ch-receipt" :href="d.receipt_url" target="_blank" rel="noopener">
+                        <img :src="d.receipt_url" alt="Гүйлгээний зураг">
+                        <span class="ch-receipt-zoom"><Icon type="md-eye" size="16"/> Дарж томруулах</span>
+                    </a>
+                    <p v-else class="ch-empty">Хэрэглэгч одоогоор гүйлгээний зураг хавсаргаагүй байна.</p>
+                    <p v-if="d.receipt_url && d.paid_at" class="ch-receipt-meta">Төлсөн гэж мэдэгдсэн: {{ d.paid_at }}<span v-if="d.reference_code"> · Гүйлгээний утга: <b>{{ d.reference_code }}</b></span></p>
                 </section>
 
                 <section class="ch-box">
@@ -109,6 +136,39 @@ export default {
     computed: {
         status() {
             return orderStatus[this.d.status] || {text: this.d.status, color: 'default'};
+        },
+        // Явцын алхмууд: захиалга → төлбөр шилжүүлэх → дэлгүүр шалгах → бараа хүлээн авах
+        steps() {
+            const at = {created: this.d.created_at, paid: this.d.paid_at, confirmed: this.d.confirmed_at, done: this.d.completed_at};
+            const st = this.d.status;
+            const idx = st === 'paid_by_user' || st === 'disputed' ? 2
+                : st === 'confirmed_paid' || st === 'shipped' ? 2
+                : st === 'completed' || st === 'delivered' ? 3 : 1;
+            const keys = ['created', 'paid', 'confirmed', 'done'];
+            const labels = ['Захиалга баталгаажсан', 'Төлбөр шилжүүлэх', 'Дэлгүүр төлбөр шалгах', 'Бараа хүлээн авах'];
+            return labels.map((label, i) => ({key: keys[i], label, at: at[keys[i]], done: i < idx || st === 'completed' || st === 'delivered'}));
+        },
+        currentStep() {
+            const st = this.d.status;
+            if (st === 'completed' || st === 'delivered') return 'done';
+            if (st === 'paid_by_user' || st === 'disputed' || st === 'confirmed_paid' || st === 'shipped') return 'confirmed';
+            return 'paid';
+        },
+        hint() {
+            const m = {
+                pending: 'Хэрэглэгч дэлгүүрийн данс руу шилжүүлж, гүйлгээний зургаа хавсаргана.',
+                paid_by_user: 'Хэрэглэгч төлбөрөө шилжүүлсэн гэж мэдэгдлээ. Дэлгүүр дансаа шалгаж баталгаажуулна.',
+                confirmed_paid: 'Төлбөр баталгаажлаа. Хүргэлттэй бол дэлгүүр хүргэлтэнд гаргана, үгүй бол хүлээлгэн өгнө.',
+                shipped: 'Бараа хүргэлтэнд гарсан. Хэрэглэгч хүлээн авснаа баталгаажуулна.',
+                disputed: 'Дэлгүүр 48 цагийн дотор баталгаажуулаагүй байна. Дансаа шалгах шаардлагатай.',
+                completed: 'Захиалга дууслаа.',
+                delivered: 'Захиалга дууслаа.',
+                cancelled: 'Захиалга цуцлагдсан.',
+            };
+            return m[this.d.status] || '';
+        },
+        needsReceiptHint() {
+            return ['paid_by_user', 'confirmed_paid', 'shipped', 'completed', 'delivered', 'disputed'].includes(this.d.status);
         },
         // Шилжүүлэх хэрэггүй/эрсдэлтэй төлвүүдэд сануулга
         warning() {

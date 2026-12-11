@@ -183,7 +183,7 @@
 <footer id="contact">
     <div class="wrap">
         <div><a href="/" class="logo"><img src="/images/logo.jpg" alt="Авто Сэлбэг"></a><div style="margin-top:12px">© {{ date('Y') }} [Компанийн нэр]</div></div>
-        <div class="r"><strong>Холбоо барих</strong><br>Утас: [___ ___ ___]<br>Имэйл: [имэйл хаяг]<br>Facebook: [хуудасны нэр]</div>
+        <div class="r"><strong>Холбоо барих</strong><br>Утас: [___ ___ ___]<br>Имэйл: [имэйл хаяг]<br>Facebook: [хуудасны нэр]<br><br><a href="/terms">Үйлчилгээний нөхцөл</a> &middot; <a href="/privacy">Нууцлалын бодлого</a></div>
     </div>
 </footer>
 </body>

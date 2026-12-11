@@ -26,14 +26,14 @@ export default {
         group: {type: String, default: 'placed'},
     },
     data() {
-        const {pending, paid, shipped} = orderStatus;
+        const {pending, paid, shipped, paid_by_user, confirmed_paid, disputed} = orderStatus;
         return {
             loading: false,
             detailOpen: false,
             detailId: null,
             status: '',
             rows: [],
-            active: {pending, paid, shipped},
+            active: {pending, paid, shipped, paid_by_user, confirmed_paid, disputed},
             columns: [
                 {title: 'Дугаар', key: 'no', width: 100},
                 {title: 'Хүсэлт', key: 'part_title', minWidth: 160},

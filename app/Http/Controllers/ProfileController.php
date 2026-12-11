@@ -12,6 +12,7 @@ class ProfileController extends Controller
     /// POST /api/profile/update  (Authorization: Bearer <token>)
     /// Хэрэглэгч: name, [avatar]. Дэлгүүр: name(холбоо барих), shop_name, shop_address,
     /// [shop_description], [shop_phone — холбоо барих 8 оронтой утас], [shop_lat, shop_lng — газрын зургаас сонгосон байршил], [logo]. avatar/logo нь /api/car-health/upload-оос ирсэн URL.
+    /// Дансыг (bank_*) эндээс засахгүй — илгээсэн ч үл тооно. Данс солих бол /api/shop/bank-request (админ батална).
     /// Илгээгээгүй (key байхгүй) зураг өөрчлөгдөхгүй; хоосон string бол устгана.
     function update()
     {
