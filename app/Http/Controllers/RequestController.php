@@ -78,6 +78,8 @@ class RequestController extends Controller
     /// Хүсэлт үүсэхэд `shops` хүснэгтэд бүртгэлтэй бүх бизнесийн хэрэглэгчид мэдэгдэл
     /// үүсгэнэ. Хүсэлт илгээгчийг оролцуулахгүй; ref_type=request тул дарахад дэлгүүрийн
     /// самбарын "Ирсэн" таб руу шилжинэ.
+    /// Дэлгүүрийн шалгагчийн данс (role 7) shops мөргүй байж болно: тэр
+    /// тохиолдолд дансыг шууд нэмнэ.
     private function notifyBusinesses(int $userId, int $requestId, string $title, $carId)
     {
         $recipients = DB::table('users as u')
@@ -89,6 +91,14 @@ class RequestController extends Controller
             ->where('u.id', '!=', $userId)
             ->distinct()
             ->pluck('u.id');
+
+        // Role 7 дансанд shops мөр үүсээгүй байж болно — дансанд нь шууд мэдэгдэнэ.
+        $testerIds = DB::table('users')
+            ->where('role', AuthApiController::ROLE_SHOP_TESTER)
+            ->whereNull('deleted_at')
+            ->where('id', '!=', $userId)
+            ->pluck('id');
+        $recipients = $recipients->merge($testerIds)->unique()->values();
         if ($recipients->isEmpty()) {
             return;
         }

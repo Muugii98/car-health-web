@@ -7,28 +7,34 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
+use App\Support\SmsService;
 use Tymon\JWTAuth\Exceptions\JWTException;
 use Tymon\JWTAuth\Facades\JWTAuth;
 
 /// Мобайл аппын бүртгэл / нэвтрэлт (fat-admin-ийн CustomerController-тэй ижил хариуны бүтэц:
-/// {status, msg, data, token}). Утас + нууц үгээр, SMS баталгаажуулалтгүй.
+/// {status, msg, data, token}). Утас + нууц үгээр. «Бүртгүүлэх» дармагц хэрэглэгч
+/// `status = 0`-той, 6 оронтой баталгаажуулах кодтой нь `users`-д үүснэ. Утас
+/// баталгаажмагц `status` нь 1 болж, код арилна.
 /// role: 2 = хэрэглэгч, 3 = дэлгүүр (Flutter: role 0/1 → энд 2/3 болгон хөрвүүлнэ).
 class AuthApiController extends Controller
 {
     const ROLE_USER = 2;
     const ROLE_SHOP = 3;
     const ROLE_REPAIR = 5; // Засварын газар
-    const ROLE_TESTER = 6; // App Store / Google Play шалгагчийн туршилтын данс
+    const ROLE_TESTER = 6; // App Store / Google Play шалгагчийн туршилтын данс (хэрэглэгчийн тал)
+    const ROLE_SHOP_TESTER = 7; // Дэлгүүрийн шалгагчийн данс: дэлгүүр шиг, төлбөр нууна
 
     /// Апп-аар өөрөө бүртгүүлж, нэвтэрч болох эрхүүд (admin нь зөвхөн веб).
-    const APP_ROLES = [self::ROLE_USER, self::ROLE_SHOP, self::ROLE_REPAIR, self::ROLE_TESTER];
+    const APP_ROLES = [self::ROLE_USER, self::ROLE_SHOP, self::ROLE_REPAIR, self::ROLE_TESTER, self::ROLE_SHOP_TESTER];
 
     /// Апп-аар өөрөө бүртгүүлж болох эрхүүд. Дэлгүүр, засварын газрыг одоогоор зөвхөн
     /// админ панелаас бүртгэнэ (банкны данс аюулгүй байдлын улмаас). Нэвтрэх нь APP_ROLES хэвээр.
     const SIGNUP_ROLES = [self::ROLE_USER];
 
     /// Дэлгүүр, засварын газар — `shops` хүснэгтэд бүртгэлтэй бизнесийн эрхүүд.
-    const BUSINESS_ROLES = [self::ROLE_SHOP, self::ROLE_REPAIR];
+    /// Дэлгүүрийн шалгагч (role 7) ч дэлгүүр шиг ажиллана.
+    const BUSINESS_ROLES = [self::ROLE_SHOP, self::ROLE_REPAIR, self::ROLE_SHOP_TESTER];
+
 
     /// GET /api/auth/role   бүртгүүлэхэд сонгох эрхүүд (roles хүснэгтээс). fat-ийн /api/auth/role-тэй адил.
     function roles()
@@ -38,9 +44,99 @@ class AuthApiController extends Controller
         return response()->json(['status' => true, 'data' => $roles]);
     }
 
+    /// POST /api/auth/send-code   phone
+    /// Баталгаажуулалтын шинэ 6 оронтой код үүсгэж `users.verified_code`-д хадгалан,
+    /// SMS-ээр илгээнэ (одоогоор туршилтын горим: код зөвхөн лог руу бичигдэнэ —
+    /// App\\Support\\SmsService-ийг үз). Зөвхөн баталгаажаагүй (`status = 0`) бүртгэлд
+    /// код илгээнэ; идэвхтэй хэрэглэгчид илгээхгүй.
+    function sendCode()
+    {
+        $validator = Validator::make(request()->only('phone'), [
+            'phone' => ['required', 'regex:/^\\d{8}$/'],
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['status' => false, 'msg' => 'Утасны дугаар 8 оронтой байх ёстой']);
+        }
+        $phone = trim((string) request('phone'));
+        if (!Schema::hasColumn('users', 'verified_code')) {
+            return response()->json(['status' => false, 'msg' => 'Баталгаажуулалтын систем бэлэн биш байна. Түр хүлээнэ үү']);
+        }
+        $user = DB::table('users')->where('phone', $phone)->whereNull('deleted_at')->first();
+        if (!$user) {
+            return response()->json(['status' => false, 'msg' => 'Эхлээд бүртгүүлнэ үү']);
+        }
+        if ((int) $user->status !== 0) {
+            return response()->json(['status' => true, 'msg' => 'Утасны дугаар аль хэдийн баталгаажсан байна']);
+        }
+        if (cache("phone_verify_sent:{$phone}")) {
+            return response()->json(['status' => false, 'msg' => 'Код сая илгээгдсэн байна. Түр хүлээгээд дахин оролдоно уу']);
+        }
+        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        DB::table('users')->where('id', $user->id)->update([
+            'verified_code' => $code,
+            'updated_at' => now(),
+        ]);
+        $sent = SmsService::sendVerificationCode($phone, $code);
+        if (!$sent) {
+            return response()->json(['status' => false, 'msg' => 'Код илгээж чадсангүй. Дахин оролдоно уу']);
+        }
+        cache(["phone_verify_sent:{$phone}" => now()->timestamp], now()->addSeconds(60));
+        return response()->json(['status' => true, 'msg' => 'Баталгаажуулах код илгээгдлээ']);
+    }
+
+    /// POST /api/auth/verify-phone   phone, code, [password]
+    /// `users.verified_code`-д хадгалагдсан кодтой таарвал хэрэглэгчийг идэвхжүүлнэ:
+    /// `status` нь 1 болж, код арилна. `password` дамжуулсан бол token буцаана.
+    function verifyPhone()
+    {
+        $validator = Validator::make(request()->only('phone', 'code'), [
+            'phone' => ['required', 'regex:/^\\d{8}$/'],
+            'code' => ['required', 'regex:/^\\d{6}$/'],
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['status' => false, 'msg' => 'Код буруу байна']);
+        }
+        $phone = trim((string) request('phone'));
+        $code = trim((string) request('code'));
+        $user = DB::table('users')->where('phone', $phone)->whereNull('deleted_at')->first();
+        if (!$user) {
+            return response()->json(['status' => false, 'msg' => 'Эхлээд бүртгүүлнэ үү']);
+        }
+        if ((int) $user->status !== 0) {
+            return response()->json(['status' => true, 'msg' => 'Утасны дугаар аль хэдийн баталгаажсан байна']);
+        }
+        $stored = Schema::hasColumn('users', 'verified_code') ? (string) ($user->verified_code ?? '') : '';
+        if ($stored === '') {
+            return response()->json(['status' => false, 'msg' => 'Код хүчингүй байна. Кодыг дахин илгээнэ үү']);
+        }
+        if (!hash_equals($stored, $code)) {
+            return response()->json(['status' => false, 'msg' => 'Код буруу байна']);
+        }
+        DB::table('users')->where('id', $user->id)->update([
+            'status' => 1,
+            'verified_code' => null,
+            'updated_at' => now(),
+        ]);
+        cache()->forget("phone_verify_sent:{$phone}");
+        $password = request('password');
+        if ($password !== null && $password !== '') {
+            return $this->respondWithToken($phone, $password, 'Утасны дугаар баталгаажууллаа', (int) $user->id);
+        }
+        return response()->json([
+            'status' => true,
+            'msg' => 'Утасны дугаар баталгаажууллаа',
+            'data' => ['id' => (int) $user->id, 'phone' => $phone, 'status' => 1],
+            'token' => null,
+        ]);
+    }
+
     /// POST /api/auth/register
     /// phone, password, name, role(одоогоор зөвхөн 2; 3|5 → "админ бүртгэнэ"), [shop_name — бизнесийн нэр]
     /// (хуучин апп: role 0 → 2, role 1 → 3). Хаягийг профайл дотор (/api/profile/update) оруулна.
+    ///
+    /// Хэрэглэгч `status = 0`-той, 6 оронтой баталгаажуулах кодтой үүснэ.
+    /// Апп дараа нь баталгаажуулах хуудас нээж, `/api/auth/verify-phone`-аар шалгана.
+    /// `status = 0` хэрэглэгч нэвтрэх боломжгүй.
     function register()
     {
         $role = (int) request('role');
@@ -75,12 +171,18 @@ class AuthApiController extends Controller
         }
 
         $phone = trim(request('phone'));
-        if (DB::table('users')->where('phone', $phone)->whereNull('deleted_at')->exists()) {
+        $existing = DB::table('users')->where('phone', $phone)->whereNull('deleted_at')->first();
+        if ($existing && (int) $existing->status !== 0) {
             return response()->json(['status' => false, 'msg' => 'Энэ дугаар бүртгэлтэй байна!']);
         }
+        if (!Schema::hasColumn('users', 'verified_code')) {
+            return response()->json(['status' => false, 'msg' => 'Баталгаажуулалтын систем бэлэн биш байна. Түр хүлээнэ үү']);
+        }
+        // Шинэ код: 6 оронтой, эхний орон 0 байж болно.
+        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 
-        $userId = DB::transaction(function () use ($phone, $role, $isBusiness) {
-            $id = DB::table('users')->insertGetId([
+        $userId = DB::transaction(function () use ($phone, $role, $isBusiness, $code, $existing) {
+            $data = [
                 'login' => $phone,
                 'phone' => $phone,
                 'password' => Hash::make(request('password')),
@@ -88,9 +190,19 @@ class AuthApiController extends Controller
                 'first_name' => trim(request('name')),
                 'email' => $phone . '@car-health.mn',
                 'register_number' => 'ch' . $phone,
-                'status' => 1,
-            ]);
+                // Баталгаажуулаагүй хэрэглэгч: status = 0, код `verified_code`-д хадгалагдана.
+                'status' => 0,
+                'verified_code' => $code,
+            ];
+            if ($existing) {
+                // Ижил утастай баталгаажаагүй бүртгэл дахин оролдвол мэдээллийг шинэчилж, шинэ код өгнө.
+                DB::table('users')->where('id', $existing->id)->update($data);
+                $id = (int) $existing->id;
+            } else {
+                $id = DB::table('users')->insertGetId($data);
+            }
             if ($isBusiness) {
+                DB::table('shops')->where('user_id', $id)->whereNull('deleted_at')->delete();
                 DB::table('shops')->insert([
                     'user_id' => $id,
                     'name' => trim(request('shop_name')),
@@ -102,7 +214,17 @@ class AuthApiController extends Controller
             return $id;
         });
 
-        return $this->respondWithToken($phone, request('password'), 'Амжилттай бүртгэгдлээ', $userId);
+        $sent = SmsService::sendVerificationCode($phone, $code);
+        if (!$sent) {
+            return response()->json(['status' => false, 'msg' => 'Код илгээж чадсангүй. Дахин оролдоно уу']);
+        }
+        cache(["phone_verify_sent:{$phone}" => now()->timestamp], now()->addSeconds(60));
+        return response()->json([
+            'status' => true,
+            'msg' => 'Баталгаажуулах код илгээгдлээ',
+            'data' => ['id' => $userId, 'phone' => $phone, 'status' => 0],
+            'token' => null,
+        ]);
     }
 
     /// POST /api/auth/login   phone, password   (эрхийг серверээс хариуны `data.role`-д буцаана; апп түүгээр дэлгэц сонгоно)
@@ -199,6 +321,8 @@ class AuthApiController extends Controller
             ->select('id', 'phone', 'role', 'first_name as name', 'avatar')->first();
         $u->role = (int) $u->role;
         $u->is_shop = in_array($u->role, self::BUSINESS_ROLES, true);
+        // Дэлгүүрийн шалгагчийн данс (role 7): апп төлбөрийн хэсгийг нууна.
+        $u->shop_tester = ($u->role === self::ROLE_SHOP_TESTER);
         $u->shop = $u->is_shop
             ? DB::table('shops')->where('user_id', $userId)->whereNull('deleted_at')
                 ->select(array_merge(

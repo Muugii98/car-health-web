@@ -35,12 +35,12 @@ Route::namespace('App\Http\Controllers')
     ->prefix('admin')
     ->middleware(['jwt'])
     ->group(function ($router) {
-        $router->get('/', 'PageController@index')->middleware('admin:4,3,5');
+        $router->get('/', 'PageController@index')->middleware('admin:4,3,5,7');
 
         $router->prefix('api')->group(function ($router) {
             // Хянах самбар ба дэлгүүрийн тайлан: дэлгүүр өөрийн мэдээллийг харна
-            $router->get('/dashboard', 'AdminController@dashboard')->middleware('admin:4,3,5');
-            $router->get('/reports/shops', 'AdminController@shopReport')->middleware('admin:4,3,5');
+            $router->get('/dashboard', 'AdminController@dashboard')->middleware('admin:4,3,5,7');
+            $router->get('/reports/shops', 'AdminController@shopReport')->middleware('admin:4,3,5,7');
 
             // Дараах нь зөвхөн админ
             $router->middleware('admin')->group(function ($router) {

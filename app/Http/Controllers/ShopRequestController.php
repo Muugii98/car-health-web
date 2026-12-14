@@ -115,12 +115,19 @@ class ShopRequestController extends Controller
             return response()->json(['status' => false, 'msg' => 'Та энэ хүсэлтэд санал илгээсэн байна']);
         }
         // Хэрэглэгч төлбөрөө дэлгүүрийн данс руу шууд шилжүүлдэг тул дансгүй бол санал өгөхгүй.
-        if (!OrderFlow::hasBank($shop)) {
+        // Дэлгүүрийн шалгагчийн данс (role 7) дансгүй ч санал илгээж болно.
+        if ((int) $user->role !== AuthApiController::ROLE_SHOP_TESTER && !OrderFlow::hasBank($shop)) {
             return response()->json([
                 'status' => false,
                 'code' => 'bank_required',
                 'msg' => 'Таны банкны данс бүртгэгдээгүй байна. Дэлгүүрийн мэдээлэл хэсгээс данс бүртгүүлэх хүсэлт илгээнэ үү',
             ]);
+        }
+
+        // Тест дэлгүүрийн мөр үүсээгүй (shop_id=0) бол санал илгээхгүй:
+        // offers.shop_id FK зөрчихөөс сэргийлнэ.
+        if (!(int) $shop->id) {
+            return response()->json(['status' => false, 'msg' => 'Дэлгүүрийн мэдээлэл олдсонгүй']);
         }
 
         DB::transaction(function () use ($req, $shop) {
@@ -332,6 +339,9 @@ class ShopRequestController extends Controller
     }
 
     /// [user, shop, error response] — дэлгүүрийн эрхтэй, дэлгүүр нь бүртгэлтэй эсэхийг шалгана.
+    /// Role 7 (дэлгүүрийн шалгагч) дансанд shops мөр үүсээгүй байж болно: тэр
+    /// тохиолдолд бодит shop мөр үүсгэнэ (insertGetId). Бүтэлгүй бол хуурамч shop
+    /// үүсгэнэ — энэ тохиолдолд offer() нь shop_id=0-оор insert хийхээс сэргийлнэ.
     private function shop()
     {
         $user = auth()->user();
@@ -342,6 +352,29 @@ class ShopRequestController extends Controller
             return [null, null, response()->json(['status' => false, 'msg' => 'Дэлгүүр эсвэл засварын газрын эрх шаардлагатай'])];
         }
         $shop = DB::table('shops')->where('user_id', $user->id)->whereNull('deleted_at')->first();
+        if (!$shop && (int) $user->role === AuthApiController::ROLE_SHOP_TESTER) {
+            // Тест дэлгүүрын бодит мөр үүсгэнэ: шалгагчийн данс хүсэлтийг харж,
+            // санал илгээх боломжтой болно (offers.shop_id FK хангана).
+            $name = trim((string) ($user->first_name ?? '')) ?: ('Дэлгүүр ' . $user->phone);
+            try {
+                $shopId = DB::table('shops')->insertGetId([
+                    'user_id' => $user->id,
+                    'name' => $name,
+                    'address' => null,
+                    'contact_name' => $name,
+                    'contact_phone' => (string) $user->phone,
+                    'status' => 'active',
+                ]);
+                $shop = DB::table('shops')->where('id', $shopId)->whereNull('deleted_at')->first();
+            } catch (\Throwable $e) {
+                // Давхар үүсгэсэн бол үүссэн мөрийг дахин уншина.
+                report($e);
+                $shop = DB::table('shops')->where('user_id', $user->id)->whereNull('deleted_at')->first();
+            }
+            if (!$shop) {
+                $shop = (object) ['id' => 0, 'user_id' => $user->id, 'name' => $name, 'bank_name' => '', 'bank_account' => '', 'bank_account_name' => ''];
+            }
+        }
         if (!$shop) {
             return [null, null, response()->json(['status' => false, 'msg' => 'Дэлгүүрийн мэдээлэл олдсонгүй'])];
         }

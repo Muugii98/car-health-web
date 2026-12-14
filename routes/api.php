@@ -23,6 +23,8 @@ Route::namespace('App\Http\Controllers')
     ->prefix('auth')
     ->group(function ($router) {
         $router->get('/role', 'AuthApiController@roles');
+        $router->post('/send-code', 'AuthApiController@sendCode');
+        $router->post('/verify-phone', 'AuthApiController@verifyPhone');
         $router->post('/register', 'AuthApiController@register');
         $router->post('/login', 'AuthApiController@login');
         $router->get('/me', 'AuthApiController@me');
