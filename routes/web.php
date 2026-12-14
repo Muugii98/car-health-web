@@ -12,6 +12,11 @@ Route::get('/', function () {
 Route::get('/privacy', 'App\Http\Controllers\PageController@legal')->defaults('type', 3)->name('privacy');
 Route::get('/terms', 'App\Http\Controllers\PageController@legal')->defaults('type', 2)->name('terms');
 
+/// Бүртгэл устгах хуудас — Google Play-ийн шаардсан нийтийн линк.
+Route::get('/account-delete', function () {
+    return view('account-delete');
+})->name('account-delete');
+
 /// Хуучин холбоос — /policy нь /privacy руу шилжинэ.
 Route::redirect('/policy', '/privacy');
 

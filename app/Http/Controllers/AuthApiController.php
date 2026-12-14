@@ -18,9 +18,10 @@ class AuthApiController extends Controller
     const ROLE_USER = 2;
     const ROLE_SHOP = 3;
     const ROLE_REPAIR = 5; // Засварын газар
+    const ROLE_TESTER = 6; // App Store / Google Play шалгагчийн туршилтын данс
 
     /// Апп-аар өөрөө бүртгүүлж, нэвтэрч болох эрхүүд (admin нь зөвхөн веб).
-    const APP_ROLES = [self::ROLE_USER, self::ROLE_SHOP, self::ROLE_REPAIR];
+    const APP_ROLES = [self::ROLE_USER, self::ROLE_SHOP, self::ROLE_REPAIR, self::ROLE_TESTER];
 
     /// Апп-аар өөрөө бүртгүүлж болох эрхүүд. Дэлгүүр, засварын газрыг одоогоор зөвхөн
     /// админ панелаас бүртгэнэ (банкны данс аюулгүй байдлын улмаас). Нэвтрэх нь APP_ROLES хэвээр.
@@ -125,6 +126,39 @@ class AuthApiController extends Controller
             return response()->json(['status' => false, 'msg' => 'Нэвтрэх шаардлагатай'], 401);
         }
         return response()->json(['status' => true, 'data' => self::payload($user->id)]);
+    }
+
+    /// POST /api/auth/delete  (Authorization: Bearer <token>)
+    /// Бүртгэлийг бодитоор устгахгүй: `users.deleted_at`-ыг бөглөнө. Устсан
+    /// хэрэглэгч дахин нэвтэрч чадахгүй (login `deleted_at`-тай мөрийг олдоггүй).
+    /// Мөн push токенуудыг хааж, одоогийн token-ыг унтраана.
+    function delete()
+    {
+        $user = auth()->user();
+        if (!$user) {
+            return response()->json(['status' => false, 'msg' => 'Нэвтрэх шаардлагатай'], 401);
+        }
+
+        $id = (int) $user->id;
+        $now = now();
+
+        DB::table('users')->where('id', $id)->whereNull('deleted_at')->update([
+            'deleted_at' => $now,
+            'status' => 0,
+        ]);
+
+        // Энэ хэрэглэгчийн утас руу цаашид мэдэгдэл явахгүй.
+        DB::table('device_tokens')->where('user_id', $id)->whereNull('deleted_at')
+            ->update(['deleted_at' => $now, 'updated_at' => $now]);
+
+        // 30 хоногийн token-ыг хүчингүй болгоно.
+        try {
+            JWTAuth::invalidate(JWTAuth::getToken());
+        } catch (\Throwable $e) {
+            // Token унтраах боломжгүй ч бүртгэл устсан хэвээр.
+        }
+
+        return response()->json(['status' => true, 'msg' => 'Бүртгэл устсан']);
     }
 
     private function respondWithToken($phone, $password, $msg, $userId = null)

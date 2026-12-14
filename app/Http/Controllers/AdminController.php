@@ -63,10 +63,15 @@ class AdminController extends Controller
         $rows = DB::table('users as u')
             ->whereNull('u.deleted_at')
             ->where('u.role', '!=', 4)
-            ->select('u.id', 'u.login', 'u.first_name', 'u.last_name', 'u.email', 'u.phone', 'u.role', 'u.status', 'u.created_at',
+            ->select(...array_merge(
+                ['u.id', 'u.login', 'u.first_name', 'u.last_name', 'u.email', 'u.phone', 'u.role', 'u.status', 'u.created_at'],
+                // Баталгаажуулалтын код: багана migration ажиллаагүй бол select алдаана, тиймээс нөхцөлтэй нэмнэ
+                Schema::hasColumn('users', 'verified_code') ? ['u.verified_code'] : [],
+                [
                 DB::raw('(select count(*) from orders o where o.user_id = u.id and o.deleted_at is null) as orders_count'),
                 DB::raw('(select count(*) from part_requests r where r.user_id = u.id and r.deleted_at is null) as requests_count'),
-                DB::raw('(select s.name from shops s where s.user_id = u.id and s.deleted_at is null limit 1) as shop_name'))
+                DB::raw('(select s.name from shops s where s.user_id = u.id and s.deleted_at is null limit 1) as shop_name'),
+                ]))
             ->orderByDesc('u.id');
         if (request('role') !== null && request('role') !== '') {
             $rows->where('u.role', (int) request('role'));

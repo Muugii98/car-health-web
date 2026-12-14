@@ -68,6 +68,12 @@ export default {
                 },
                 {title: 'Захиалга', key: 'orders_count', width: 100, align: 'center'},
                 {title: 'Хүсэлт', key: 'requests_count', width: 100, align: 'center'},
+                {
+                    title: 'Баталгаажуулах код', key: 'verified_code', width: 160, align: 'center',
+                    render: (h, p) => p.row.verified_code
+                        ? h('span', {style: {fontWeight: 600, letterSpacing: '2px'}}, String(p.row.verified_code))
+                        : h('span', {style: {color: '#808695'}}, '—'),
+                },
                 {title: 'Бүртгүүлсэн', key: 'created_at', width: 160},
             ],
         };

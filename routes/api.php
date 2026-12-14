@@ -26,6 +26,7 @@ Route::namespace('App\Http\Controllers')
         $router->post('/register', 'AuthApiController@register');
         $router->post('/login', 'AuthApiController@login');
         $router->get('/me', 'AuthApiController@me');
+        $router->post('/delete', 'AuthApiController@delete');
     });
 
 /// Мобайл аппын профайл: /api/profile/*
