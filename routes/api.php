@@ -25,13 +25,15 @@ Route::namespace('App\Http\Controllers')
         $router->get('/role', 'AuthApiController@roles');
         $router->post('/send-code', 'AuthApiController@sendCode');
         $router->post('/verify-phone', 'AuthApiController@verifyPhone');
+        $router->post('/forgot-password', 'AuthApiController@forgotPassword');
+        $router->post('/reset-password', 'AuthApiController@resetPassword');
         $router->post('/register', 'AuthApiController@register');
         $router->post('/login', 'AuthApiController@login');
         $router->get('/me', 'AuthApiController@me');
         $router->post('/delete', 'AuthApiController@delete');
     });
 
-/// Мобайл аппын профайл: /api/profile/*
+/// Мобайл аппын профайл: /api/profile/*4
 Route::namespace('App\Http\Controllers')
     ->prefix('profile')
     ->group(function ($router) {
@@ -98,6 +100,13 @@ Route::namespace('App\Http\Controllers')
         $router->get('/list', 'RequestController@list');
         $router->post('/create', 'RequestController@create');
         $router->get('/offers', 'RequestController@offers');
+    });
+
+/// Гомдол мэдээлэх, блоклох: /api/report/*
+Route::namespace('App\Http\Controllers')
+    ->prefix('report')
+    ->group(function ($router) {
+        $router->post('/create', 'ReportController@create');
     });
 
 /// Захиалга: /api/order/*

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Blocks;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -89,6 +90,8 @@ class RequestController extends Controller
             ->whereNull('u.deleted_at')
             ->whereIn('u.role', AuthApiController::BUSINESS_ROLES)
             ->where('u.id', '!=', $userId)
+            // Блокоор холбогдсон бизнест мэдэгдэл очихгүй
+            ->whereNotIn('u.id', Blocks::hiddenFor($userId))
             ->distinct()
             ->pluck('u.id');
 
@@ -154,6 +157,8 @@ class RequestController extends Controller
             })
             ->where('f.request_id', $request->id)->whereNull('f.deleted_at')
             ->whereIn('f.status', ['sent', 'accepted'])
+            // Блоклосон дэлгүүрийн санал харагдахгүй
+            ->whereNotIn('s.user_id', Blocks::hiddenFor((int) $user->id))
             ->orderBy('f.id')
             ->select(
                 'f.id', 'f.price', 'f.condition', 'f.warranty', 'f.note', 'f.status', 'f.created_at', 'f.images',

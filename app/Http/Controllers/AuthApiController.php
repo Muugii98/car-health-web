@@ -130,6 +130,85 @@ class AuthApiController extends Controller
         ]);
     }
 
+    /// POST /api/auth/forgot-password   phone
+    /// Нууц үг сэргээх 6 оронтой код үүсгэж SMS-ээр илгээнэ. Кодыг DB-д биш cache-д
+    /// 10 минут хадгална (`verified_code` нь бүртгэлийн баталгаажуулалтад зориулагдсан).
+    /// Зөвхөн идэвхтэй (`status = 1`), апп-д нэвтэрдэг эрхтэй хэрэглэгчид илгээнэ.
+    function forgotPassword()
+    {
+        $validator = Validator::make(request()->only('phone'), [
+            'phone' => ['required', 'regex:/^\\d{8}$/'],
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['status' => false, 'msg' => 'Утасны дугаар 8 оронтой байх ёстой']);
+        }
+        $phone = trim((string) request('phone'));
+        $user = DB::table('users')->where('phone', $phone)->whereNull('deleted_at')->first();
+        if (!$user || !in_array((int) $user->role, self::APP_ROLES, true)) {
+            return response()->json(['status' => false, 'msg' => 'Энэ дугаараар бүртгэл олдсонгүй']);
+        }
+        if ((string) $user->status === '0') {
+            // Баталгаажаагүй бүртгэл: эхлээд утсаа баталгаажуулна.
+            return response()->json(['status' => false, 'msg' => 'Таны бүртгэл баталгаажаагүй байна. Дахин бүртгүүлнэ үү']);
+        }
+        if (cache("pw_reset_sent:{$phone}")) {
+            return response()->json(['status' => false, 'msg' => 'Код сая илгээгдсэн байна. Түр хүлээгээд дахин оролдоно уу']);
+        }
+        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        if (!SmsService::sendVerificationCode($phone, $code)) {
+            return response()->json(['status' => false, 'msg' => 'Код илгээж чадсангүй. Дахин оролдоно уу']);
+        }
+        cache(["pw_reset:{$phone}" => ['code' => $code, 'tries' => 0]], now()->addMinutes(10));
+        cache(["pw_reset_sent:{$phone}" => now()->timestamp], now()->addSeconds(60));
+        return response()->json(['status' => true, 'msg' => 'Сэргээх код илгээгдлээ']);
+    }
+
+    /// POST /api/auth/reset-password   phone, code, password
+    /// Код таарвал шинэ нууц үгийг хадгалж, шууд нэвтрүүлнэ (login-тэй ижил хариу).
+    /// Буруу кодыг 5 удаа оруулбал код хүчингүй болно.
+    function resetPassword()
+    {
+        $validator = Validator::make(request()->only('phone', 'code', 'password'), [
+            'phone' => ['required', 'regex:/^\\d{8}$/'],
+            'code' => ['required', 'regex:/^\\d{6}$/'],
+            'password' => 'required|min:4',
+        ]);
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'error' => $validator->errors(),
+                'msg' => 'Талбарыг зөв бөглөнө үү! (Нууц үг дор хаяж 4 тэмдэгт)',
+            ]);
+        }
+        $phone = trim((string) request('phone'));
+        $key = "pw_reset:{$phone}";
+        $entry = cache($key);
+        if (!is_array($entry) || empty($entry['code'])) {
+            return response()->json(['status' => false, 'msg' => 'Код хүчингүй байна. Кодыг дахин илгээнэ үү']);
+        }
+        if (!hash_equals((string) $entry['code'], trim((string) request('code')))) {
+            $entry['tries'] = (int) ($entry['tries'] ?? 0) + 1;
+            if ($entry['tries'] >= 5) {
+                cache()->forget($key);
+                return response()->json(['status' => false, 'msg' => 'Олон удаа буруу оруулсан. Кодыг дахин илгээнэ үү']);
+            }
+            cache([$key => $entry], now()->addMinutes(10));
+            return response()->json(['status' => false, 'msg' => 'Код буруу байна']);
+        }
+        $user = DB::table('users')->where('phone', $phone)->whereNull('deleted_at')->first();
+        if (!$user || (string) $user->status === '0') {
+            cache()->forget($key);
+            return response()->json(['status' => false, 'msg' => 'Энэ дугаараар бүртгэл олдсонгүй']);
+        }
+        DB::table('users')->where('id', $user->id)->update([
+            'password' => Hash::make(request('password')),
+            'updated_at' => now(),
+        ]);
+        cache()->forget($key);
+        cache()->forget("pw_reset_sent:{$phone}");
+        return $this->respondWithToken($phone, request('password'), 'Нууц үг шинэчлэгдлээ', (int) $user->id);
+    }
+
     /// POST /api/auth/register
     /// phone, password, name, role(одоогоор зөвхөн 2; 3|5 → "админ бүртгэнэ"), [shop_name — бизнесийн нэр]
     /// (хуучин апп: role 0 → 2, role 1 → 3). Хаягийг профайл дотор (/api/profile/update) оруулна.

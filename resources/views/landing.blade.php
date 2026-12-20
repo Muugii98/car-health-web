@@ -3,8 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Авто Сэлбэг — Машинаа тохирох сэлбэгийг нэг дороос ол</title>
-    <meta name="description" content="Машинаа бүртгүүлээд хэрэгтэй сэлбэгээ хүс. Сэлбэгийн дэлгүүрүүд үнийн санал ирүүлнэ — та харьцуулж сонгоод StorePay, Pocket-оор хуваан төлнө.">
+    <title>Авто Сэлбэг — Машиндаа тохирох сэлбэгийг нэг дороос ол</title>
+    <meta name="description" content="Машинаа бүртгүүлээд хэрэгтэй сэлбэгээ хүс. Сэлбэгийн дэлгүүрүүд үнийн санал ирүүлнэ — та харьцуулж сонгоод дэлгүүрт шууд төлнө.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,600;1,800;1,900&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -61,6 +61,9 @@
         .pay .sp{width:26px;height:26px}
         .pay b{font-family:'Manrope',sans-serif;font-size:17px;font-weight:800;color:#0052ff}
         .pay .pk{height:28px;width:auto}
+        .cta .wrap>div:first-child{flex:1;min-width:280px}
+        .cta .pays{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+        .soon{display:inline-block;background:rgba(0,0,0,.18);color:#fff;border-radius:999px;padding:4px 12px;font-size:11px;font-weight:700;letter-spacing:.04em}
 
         .dark{background:var(--ink);color:#fff}
         .dark .wrap{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
@@ -79,6 +82,8 @@
         footer{background:var(--bg);padding:36px 0;font-size:12px;color:var(--mut)}
         footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
         footer .r{color:var(--ink);line-height:1.8}
+        footer .ci{display:flex;align-items:center;gap:8px}
+        footer .ci svg{flex:none;color:var(--o)}
 
         @media(max-width:860px){
             nav a:not(.btn){display:none}
@@ -108,7 +113,7 @@
         <div>
             <span class="pill">Машины сэлбэгийн платформ</span>
             <h1>Машиндаа тохирох сэлбэгийг <em>нэг дороос</em> ол</h1>
-            <p>Машинаа бүртгүүлээд хэрэгтэй сэлбэгээ хүс. Сэлбэгийн дэлгүүрүүд үнийн санал ирүүлнэ — та харьцуулж сонгоод, StorePay, Pocket-оор хуваан төлнө.</p>
+            <p>Хэрэглэгч та тээврийн хэрэгслээ бүртгүүлж, шаардлагатай сэлбэгийн хүсэлтээ илгээнэ. Сэлбэгийн дэлгүүрүүд хүсэлтийн дагуу үнийн санал ирүүлэх бөгөөд хэрэглэгч саналуудыг харьцуулан сонгож, сонгосон дэлгүүрийн дансанд төлбөрөө шууд шилжүүлнэ.</p>
             <div class="stores">
                 <a class="btn" href="#"><svg viewBox="0 0 384 512" width="20" height="24" fill="currentColor" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg><span><small>Татаж авах</small>App Store</span></a>
                 <a class="btn" href="#"><svg viewBox="0 0 512 512" width="22" height="24" aria-hidden="true"><path fill="#00d3ff" d="M48 59.5v393c0 9 4.7 16.3 11.5 20.2L285 256 59.5 39.3C52.7 43.200 48 50.500 48 59.500z"/><path fill="#00f076" d="M366 177.400 285 256l81 78.600 91.800-52.200c19.300-11 19.300-29 0-40L366 177.400z" transform="translate(0 0)"/><path fill="#ff3a44" d="M285 256 59.500 472.700c7.600 4.300 17.400 4.100 28-1.900L366 334.600 285 256z"/><path fill="#ffd500" d="M285 256 366 177.400 87.500 40.200c-10.600-6-20.400-6.200-28-1.900L285 256z"/></svg><span><small>Татаж авах</small>Google Play</span></a>
@@ -126,7 +131,7 @@
             <div class="step"><div class="num">01</div><h3>Машинаа бүртгэ</h3><p>Загвар, он, рамын дугаараа нэг удаа оруулна.</p></div>
             <div class="step"><div class="num">02</div><h3>Хүсэлт илгээ</h3><p>Хэрэгтэй сэлбэгээ зурагтай нь бичээд илгээнэ.</p></div>
             <div class="step"><div class="num">03</div><h3>Саналаа харьцуул</h3><p>Дэлгүүрүүдийн үнэ, үнэлгээ, баталгааг нэг дор харна.</p></div>
-            <div class="step"><div class="num">04</div><h3>Сонгоод төл</h3><p>Очиж авах эсвэл хүргүүлэх, StorePay, Pocket-оор төлнө.</p></div>
+            <div class="step"><div class="num">04</div><h3>Сонгоод төл</h3><p>Очиж авах эсвэл хүргүүлэхээ сонгоод, дэлгүүрийн данс руу шилжүүлж төлнө.</p></div>
         </div>
     </div>
 </section>
@@ -134,10 +139,10 @@
 <section class="alt" id="users">
     <div class="wrap">
         <div class="eyebrow">Машин эзэмшигчдэд</div>
-        <h2>Зах болон сэлбэгийн дэлгүүрээр явж өөрийн үнэт цагаа алдалгүй сэлбэгээ хялбар, түргэн шуурхай олоорой</h2>
+        <h2>Зах, дэлгүүрээр явж үнэт цагаа үрэлгүйгээр сэлбэгээ хялбар, шуурхай олоорой</h2>
         <div class="grid4">
             <div class="card"><div class="ico">✓</div><h3>Зөвхөн тохирох сэлбэг</h3><p>Машинаа бүртгүүлбэл буруу сэлбэг авах эрсдэл багасна.</p></div>
-            <div class="card"><div class="ico">▥</div><h3>Үнэ харьцуулах</h3><p>Олон дэлгүүрийн санаалаас хамгийн тохиромжтойг сонгоно.</p></div>
+            <div class="card"><div class="ico">▥</div><h3>Үнэ харьцуулах</h3><p>Олон дэлгүүрийн саналаас хамгийн тохиромжтойг нь сонгоно.</p></div>
             <div class="card"><div class="ico">☆</div><h3>Үнэлгээ ба баталгаа</h3><p>Дэлгүүр бүрийн үнэлгээ, баталгааны хугацааг харна.</p></div>
             <div class="card"><div class="ico">◔</div><h3>Цаг хэмнэлт</h3><p>Дэлгүүр дэлгүүрээр явж, утсаар асуух шаардлагагүй.</p></div>
         </div>
@@ -148,9 +153,12 @@
     <div class="wrap">
         <div>
             <h2>Сэлбэгээ одоо ав, төлбөрөө хувааж төл</h2>
-            <p>Машин гэнэт эдэрсэн ч засвараа хойшлуулах хэрэггүй. Аппаас шууд StorePay эсвэл Pocket сонгоорой.</p>
+            <p>StorePay, Pocket-оор хуваан төлөх боломж удахгүй нэмэгдэнэ. Одоогоор төлбөрөө дэлгүүрийн данс руу шилжүүлнэ.</p>
         </div>
-        <div class="btns"><span class="pay"><img src="/images/storepay.svg" alt="" class="sp"><b>StorePay</b></span><span class="pay"><img src="/images/pocket.png" alt="Pocket" class="pk"></span></div>
+        <div class="pays">
+            <div class="btns"><span class="pay"><img src="/images/storepay.svg" alt="" class="sp"><b>StorePay</b></span><span class="pay"><img src="/images/pocket.png" alt="Pocket" class="pk"></span></div>
+            <span class="soon">Хүлээгдэж буй</span>
+        </div>
     </div>
 </section>
 
@@ -158,15 +166,15 @@
     <div class="wrap">
         <div>
             <div class="eyebrow">Сэлбэгийн дэлгүүрүүдэд</div>
-            <h2>Таны сэлбэгийг хайж буй хэрэглэгчид шууд танд ирнэ</h2>
-            <p>Бараагаа нэг бүрчлэн бүртгэх шаардлагагүй. Ирсэн хүсэлтэд үнийн санал илгээхэд л хангалттай.</p>
+            <h2>Таны зарж буй сэлбэгийг хэрэглэгчдэд шууд хүргэнэ</h2>
+            <p>Бараагаа нэг бүрчлэн бүртгэх шаардлагагүй. Хэрэглэгчийн хүсэлтэд үнийн санал илгээхэд л хангалттай.</p>
             <a href="#contact" class="btn o">Дэлгүүрээ бүртгүүлэх</a>
         </div>
         <div>
-            <div class="feat"><b>Шинэ хэрэглэгч</b>Таны чиглэлийн сэлбэгийн хүсэлтүүд мэдэгдлээр ирнэ.</div>
-            <div class="feat"><b>Хуваан төлөх боломж</b>StorePay, Pocket нь үнэтэй сэлбэгийн борлуулалтыг дэмжинэ.</div>
-            <div class="feat"><b>Засварын газрууд</b>Тогтмол худалдан авдаг засварын газруудтай холбогдоно.</div>
-            <div class="feat"><b>Эхний жил сарын төлбөргүй</b>Зөвхөн аппаар хийсэн борлуулалтаас [___%] шимтгэл.</div>
+            <div class="feat"><b>Шинэ үйлчлүүлэгчид</b>Таны борлуулж буй сэлбэгийн хүсэлт мэдэгдлээр шууд ирнэ.</div>
+            <div class="feat"><b>Хуваан төлөх (хүлээгдэж буй)</b>StorePay, Pocket холбогдсоны дараа хэрэглэгч үнэтэй сэлбэгээ хувааж төлөх боломжтой болно.</div>
+            <div class="feat"><b>Засварын газрууд</b>Сэлбэг тогтмол авдаг засварын газрууд таны байнгын үйлчлүүлэгч болно.</div>
+            <div class="feat"><b>Эхний жил сарын төлбөргүй</b>Зөвхөн аппаар дамжсан борлуулалтаас шимтгэл авна.</div>
         </div>
     </div>
 </section>
@@ -174,16 +182,19 @@
 <section>
     <div class="faq">
         <h2>Түгээмэл асуултууд</h2>
-        <details><summary>Сэлбэг машинд минь тохирохгүй бол яах вэ?</summary><p>[Бушаалт, солилтын журам — дэлгүүртэй тохиролцсон нөхцөлөө энд бичнэ.]</p></details>
+        <details><summary>Сэлбэг машинд минь тохирохгүй бол яах вэ?</summary><p>[Буцаалт, солилтын журам — дэлгүүртэй тохиролцсон нөхцөлөө энд бичнэ.]</p></details>
         <details><summary>Хүргэлт хийдэг үү?</summary><p>[Хүргэлтийн бүс, хугацаа, үнийг энд бичнэ.]</p></details>
-        <details open><summary>Хуваан төлөхөд ямар нөхцөл байдаг вэ?</summary><p>Хуваан төлөх нөхцөлийг StorePay, Pocket тус бүр өөрсдөө тогтоодог. Төлбөр хийх үедээ нөхцөлөө харах боломжтой.</p></details>
+        <details open><summary>Төлбөрөө хэрхэн төлөх вэ?</summary><p>Саналаа сонгосны дараа апп дээр дэлгүүрийн данс, гүйлгээний утга харагдана. Төлбөрөө дэлгүүрийн данс руу шууд шилжүүлнэ — мөнгө аппаар дамжихгүй.</p></details>
     </div>
 </section>
 
 <footer id="contact">
     <div class="wrap">
-        <div><a href="/" class="logo"><img src="/images/logo.jpg" alt="Авто Сэлбэг"></a><div style="margin-top:12px">© {{ date('Y') }} [Компанийн нэр]</div></div>
-        <div class="r"><strong>Холбоо барих</strong><br>Утас: [___ ___ ___]<br>Имэйл: [имэйл хаяг]<br>Facebook: [хуудасны нэр]<br><br><a href="/terms">Үйлчилгээний нөхцөл</a> &middot; <a href="/privacy">Нууцлалын бодлого</a></div>
+        <div><a href="/" class="logo"><img src="/images/logo.jpg" alt="Авто Сэлбэг"></a><div style="margin-top:12px">© {{ date('Y') }} Car Health</div></div>
+        <div class="r"><strong>Холбоо барих</strong>
+            <div class="ci"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>Утас: <a href="tel:+97677001122">7700 1122</a></span></div>
+            <div class="ci"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg><span>Имэйл: <a href="mailto:carhealth.mn@gmail.com">carhealth.mn@gmail.com</a></span></div>
+            <br><a href="/terms">Үйлчилгээний нөхцөл</a> &middot; <a href="/privacy">Нууцлалын бодлого</a></div>
     </div>
 </footer>
 </body>

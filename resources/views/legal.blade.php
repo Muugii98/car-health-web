@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $title }} — Авто Сэлбэг</title>
+    <title>{{ $title }} — Car Health</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -32,7 +32,7 @@
 <body>
 <header>
     <div class="wrap">
-        <a href="/" class="logo"><img src="/images/logo.jpg" alt="Авто Сэлбэг"></a>
+        <a href="/" class="logo"><img src="/images/logo.jpg" alt="Car Health"></a>
         <a href="/" style="font-size:13px;font-weight:600;text-decoration:none">&larr; Нүүр хуудас</a>
     </div>
 </header>

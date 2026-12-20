@@ -265,7 +265,7 @@ class OrderController extends Controller
             ->where('o.user_id', $user->id)->whereNull('o.deleted_at')
             ->orderByDesc('o.id')->limit(100)
             ->select(
-                'o.id', 'o.status', 'o.payment_status', 'o.reference_code', 'o.amount', 'o.created_at',
+                'o.id', 'o.offer_id', 'o.status', 'o.payment_status', 'o.reference_code', 'o.amount', 'o.created_at',
                 's.id as shop_id', 's.name as shop_name', 's.logo as shop_logo',
                 's.contact_phone as shop_contact_phone', 'su.phone as shop_phone',
                 'r.title as title', 'a.detail as address'
@@ -279,6 +279,8 @@ class OrderController extends Controller
             return [
                 'id' => $o->id,
                 'no' => OrderFlow::no($o->id),
+                // Дэлгүүрийг мэдээлэх/блоклоход ашиглана (report target_type=offer).
+                'offer_id' => (int) $o->offer_id,
                 'status' => $o->status,
                 'payment_status' => $o->payment_status,
                 'reference_code' => $o->reference_code,

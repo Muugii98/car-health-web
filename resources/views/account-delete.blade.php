@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Бүртгэл устгах — Авто Сэлбэг</title>
+    <title>Бүртгэл устгах — Car Health</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -31,7 +31,7 @@
 <body>
 <header>
     <div class="wrap">
-        <a href="/" class="logo"><img src="/images/logo.jpg" alt="Авто Сэлбэг"></a>
+        <a href="/" class="logo"><img src="/images/logo.jpg" alt="Car Health"></a>
         <a href="/" style="font-size:13px;font-weight:600;text-decoration:none">&larr; Нүүр хуудас</a>
     </div>
 </header>
@@ -39,11 +39,11 @@
 <main>
     <div class="wrap">
         <h1>Бүртгэл устгах</h1>
-        <p class="date">Авто Сэлбэг апп (mn.carhealth.app)</p>
+        <p class="date">Car Health апп (mn.carhealth.app)</p>
 
         <h2>Апп дотроос устгах</h2>
         <ol>
-            <li>Авто Сэлбэг аппыг нээж, нэвтэрнэ.</li>
+            <li>Car Health аппыг нээж, нэвтэрнэ.</li>
             <li>Доод цэснээс «Профайл» руу орно.</li>
             <li>«Бүртгэл устгах» товчийг дарна.</li>
             <li>Баталгаажуулах цонх дээр «Устгах»-ыг дарна.</li>

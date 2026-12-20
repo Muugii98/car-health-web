@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Blocks;
 use App\Support\OrderFlow;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -33,6 +34,8 @@ class ShopRequestController extends Controller
                 $join->on('f.request_id', '=', 'r.id')->where('f.shop_id', $shop->id)->whereNull('f.deleted_at');
             })
             ->whereNull('r.deleted_at')
+            // Блокоор холбогдсон хэрэглэгчийн хүсэлт харагдахгүй
+            ->whereNotIn('r.user_id', Blocks::hiddenFor((int) $user->id))
             ->select(
                 'r.id', 'r.title', 'r.condition', 'r.note', 'r.status', 'r.created_at',
                 'c.name as car', 'c.year as car_year', 'c.frame as car_frame', 'c.engine as car_engine', 'c.vin as car_vin',
@@ -128,6 +131,10 @@ class ShopRequestController extends Controller
         // offers.shop_id FK зөрчихөөс сэргийлнэ.
         if (!(int) $shop->id) {
             return response()->json(['status' => false, 'msg' => 'Дэлгүүрийн мэдээлэл олдсонгүй']);
+        }
+
+        if (Blocks::between((int) $user->id, (int) $req->user_id)) {
+            return response()->json(['status' => false, 'msg' => 'Энэ хүсэлтэд санал илгээх боломжгүй']);
         }
 
         DB::transaction(function () use ($req, $shop) {
